@@ -1,0 +1,42 @@
+{
+  "package_name": "questory_ai_dev_pack_v1",
+  "generated_at": "2026-05-11T00:00:00+09:00",
+  "purpose": "AI coding-agent handoff package for a Habit RPG/Gamification app MVP.",
+  "primary_language": "ko-KR",
+  "code_identifier_language": "en-US",
+  "recommended_agents": [
+    "Codex",
+    "Claude Code"
+  ],
+  "source_of_truth_order": [
+    "MVP_SCOPE.md",
+    "REQUIREMENTS.md",
+    "GAME_SYSTEM.md",
+    "DATA_MODEL.md",
+    "api/openapi.yaml",
+    "database/schema.sql",
+    "UX_FLOWS.md",
+    "PRIVACY_SAFETY.md"
+  ],
+  "p0_modules": [
+    "auth",
+    "profile",
+    "habits",
+    "growth",
+    "classes",
+    "quests",
+    "feed",
+    "reports",
+    "events"
+  ],
+  "excluded_from_mvp": [
+    "real_time_multiplayer",
+    "chat",
+    "payments",
+    "external_rewards",
+    "global_rankings",
+    "wearables",
+    "photo_proof",
+    "ai_coach"
+  ]
+}

@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Questory 게임 규칙 리스크 리뷰 #02</title>
+<style>
+  :root {
+    --bg: #f7f6f1;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6a6a6a;
+    --line: #e3e1d8;
+    --accent: #8b1e1e;
+    --accent-soft: #f5e6e6;
+    --warn: #b8860b;
+    --warn-soft: #fbf2dd;
+    --ok: #2e6b3e;
+    --ok-soft: #e3efe6;
+    --info: #2a4d7a;
+    --info-soft: #e3ebf5;
+    --code-bg: #f1efe8;
+    --code-border: #d8d4c5;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+
+  header.cover {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+  }
+  header.cover .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  header.cover h1 {
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  header.cover p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 720px;
+  }
+  header.cover .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  header.cover .meta dt {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  header.cover .meta dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  nav.toc {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 56px;
+  }
+  nav.toc h2 {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 2;
+    column-gap: 32px;
+  }
+  nav.toc li {
+    margin-bottom: 4px;
+    break-inside: avoid;
+  }
+  nav.toc a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav.toc a:hover { text-decoration: underline; }
+
+  .part {
+    margin-bottom: 64px;
+  }
+  .part-header {
+    border-top: 2px solid var(--ink);
+    padding-top: 24px;
+    margin-bottom: 32px;
+  }
+  .part-header .label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .part-header h2 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .part-header p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  section > h3 {
+    font-size: 19px;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  section > h3 .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+  .badge.critical { background: var(--accent-soft); color: var(--accent); }
+  .badge.warn     { background: var(--warn-soft); color: var(--warn); }
+  .badge.ok       { background: var(--ok-soft); color: var(--ok); }
+  .badge.info     { background: var(--info-soft); color: var(--info); }
+
+  h4 {
+    font-size: 15px;
+    margin: 24px 0 8px;
+  }
+  h4 .id {
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  h4 .id.warn { color: var(--warn); }
+  h4 .id.info { color: var(--info); }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 12px 0 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #faf8f1;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  td code, p code, li code {
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: #1f1d18;
+    color: #f5f1e3;
+    padding: 18px 20px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  pre code { background: transparent; border: none; padding: 0; color: inherit; }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin: 12px 0 16px;
+    font-size: 14px;
+  }
+  .callout.warn  { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.ok    { border-color: var(--ok);   background: var(--ok-soft); }
+  .callout.info  { border-color: var(--info); background: var(--info-soft); }
+
+  .pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .pill.crit { background: var(--accent-soft); color: var(--accent); }
+  .pill.warn { background: var(--warn-soft);   color: var(--warn); }
+  .pill.info { background: var(--info-soft);   color: var(--info); }
+
+  ol.test-list { padding-left: 26px; }
+  ol.test-list > li { margin-bottom: 6px; }
+  .test-group {
+    font-weight: 600;
+    margin: 16px 0 4px;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+  }
+  .test-group .tag {
+    display: inline-block;
+    font-size: 11px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 8px;
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 32px 18px 64px; }
+    header.cover h1 { font-size: 28px; }
+    nav.toc ol { columns: 1; }
+    section { padding: 20px 18px; }
+  }
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .wrap { max-width: none; padding: 0; }
+    section, nav.toc { box-shadow: none; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+    .part, section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div class="eyebrow">Questory MVP · Game Systems & Edge-Case Review</div>
+  <h1>리스크 리뷰 #02</h1>
+  <p>EXP, 레벨, 능력치, 직업 해금, 일/주 캡, 스트릭, 시간대 처리 등 게임 규칙에서 구현 전·구현 후 모두에 적용되는 위험 요소를 정리합니다.</p>
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Game systems designer · Backend edge-case reviewer</dd></div>
+    <div><dt>Scope</dt><dd>EXP / Level / Stat / Class / Quest / Time-handling 규칙</dd></div>
+    <div><dt>Out of scope</dt><dd>인프라·테스트 커버리지 외 (리뷰 #01 참조)</dd></div>
+    <div><dt>Output</dt><dd>리스크 · 엣지케이스 테스트 · 권장 규칙 · Codex 지시문</dd></div>
+  </dl>
+</header>
+
+<nav class="toc">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#risks">1. 발견한 리스크</a></li>
+    <li><a href="#r-level">1.A 레벨 · 진행 곡선</a></li>
+    <li><a href="#r-cap">1.B 일일 EXP 누적 · 어뷰징</a></li>
+    <li><a href="#r-streak">1.C 스트릭 보너스</a></li>
+    <li><a href="#r-class">1.D 직업 해금</a></li>
+    <li><a href="#r-fail">1.E 실패 · 미완료 · 중복</a></li>
+    <li><a href="#r-tz">1.F 시간대 · 날짜 계산</a></li>
+    <li><a href="#tests">2. 필수 엣지케이스 테스트</a></li>
+    <li><a href="#rules">3. 수정 권장 규칙</a></li>
+    <li><a href="#prompt">4. Codex에게 전달할 테스트 작성 지시문</a></li>
+    <li><a href="#summary">5. 한 줄 요약</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================ -->
+<!-- 1. 발견한 리스크                              -->
+<!-- ============================================ -->
+<div class="part" id="risks">
+  <div class="part-header">
+    <div class="label">SECTION 1</div>
+    <h2>발견한 리스크</h2>
+    <p>레벨 곡선, 일일 캡, 스트릭, 직업 해금, 실패 처리, 시간대 6개 영역으로 분류해 위험 요소를 정리합니다.</p>
+  </div>
+
+  <section id="r-level">
+    <h3>1.A 레벨 · 진행 곡선</h3>
+
+    <h4><span class="id">A1</span> 초반 레벨업이 지나치게 빠르다 <span class="badge warn">밸런스</span></h4>
+    <p>곡선: <code>required_total_exp_for_level(L) = 100·(L-1)²</code> → L1→L5는 누적 1,600 EXP. 일일 캡 500을 모두 채우면 <strong>4일 만에 L5</strong>. 게임 시스템 문서가 "성장 체감"을 핵심 가치로 두는데, 초기 4일이면 7 클래스 중 단일-스탯 직업의 절반 해금 임계치에 근접. 별도 가드 없으면 D1~D4 사용자 모두 빠른 만족을 얻은 뒤 D5+에서 곡선이 갑자기 가팔라져 이탈 위험.</p>
+
+    <h4><span class="id">A2</span> 후반 레벨이 의미를 잃는다 <span class="badge warn">UX</span></h4>
+    <p>L20 누적 36,100 / L50 누적 240,100. 일일 캡 500이면 L20까지 73일, L50까지 481일. 캡 상한 때문에 후반 진행이 사실상 정체. "레벨"이라는 단일 지표만 있고, prestige/회귀/seasonal 시스템이 MVP에 없으므로 후반에 표시할 게 없음.</p>
+
+    <h4><span class="id">A3</span> <code>next_level_exp</code>의 의미 모호 <span class="badge info">API</span></h4>
+    <p>API <code>GrowthSummary.next_level_exp</code>가 "다음 레벨까지 필요한 추가 EXP"가 아니라 <strong>"다음 레벨 누적 EXP"</strong>임. 클라이언트 카피("앞으로 X EXP")와 어긋날 수 있음. 의미를 명확히 해야 함.</p>
+  </section>
+
+  <section id="r-cap">
+    <h3>1.B 일일 EXP 누적 · 어뷰징</h3>
+
+    <h4><span class="id">B1</span> <code>scheduled_date</code>가 클라이언트 입력이며, 과거/미래 범위 검증이 없다 <span class="badge critical">Critical</span></h4>
+    <p>현재 DTO는 <code>^\d{4}-\d{2}-\d{2}$</code> 포맷만 검사. 사용자가 <code>scheduled_date: "2026-01-01"</code> 같은 과거 날짜를 제출하면 다음이 가능해진다.</p>
+    <ul>
+      <li><strong>스트릭 백필</strong>: 30일치 과거 날짜에 차례로 INSERT → 1.20× 스트릭 보너스를 오늘 사용.</li>
+      <li><strong>주간 퀘스트 백필</strong>: <code>weekly_stat</code> (5회) 과거 주간 날짜 5개로 클리어 → 보상 클레임.</li>
+      <li><strong>레트로액티브 레벨업</strong>: 캡이 날짜 단위라 과거 30일 × 500 EXP = 15,000 EXP를 한 세션에 적립.</li>
+    </ul>
+    <p><code>habit_logs</code> 유니크 제약은 같은 날짜 두 번만 막을 뿐, 과거 백필은 막지 못함.</p>
+
+    <h4><span class="id">B2</span> 타임존 변경으로 일일 캡 우회 <span class="badge critical">Critical</span></h4>
+    <p><code>profile.timezone</code>이 <code>PATCH /me/profile</code>로 자유 변경 가능, 거기에 일일 캡이 <code>scheduled_date</code> 키로 누적. 시나리오:</p>
+    <ol>
+      <li>사용자가 KST에서 500 EXP 채움 (<code>scheduled_date = "2026-05-11"</code>).</li>
+      <li>timezone을 <code>Pacific/Pago_Pago</code>(UTC-11)로 변경. 현재 시각이 거기서는 "2026-05-10".</li>
+      <li>새 <code>scheduled_date = "2026-05-10"</code>로 추가 500 EXP. 같은 UTC 24시간 동안 <strong>두 배 캡</strong>.</li>
+    </ol>
+    <p>캡의 키가 "사용자가 조작 가능한 값"이라는 게 근본 문제.</p>
+
+    <h4><span class="id">B3</span> 난이도 자가 지정의 인플레이션 <span class="badge warn">밸런스</span></h4>
+    <p>사용자가 모든 습관을 <code>epic</code>(80 EXP)으로 지정해도 일일 캡 500이 잡아주므로 총량은 안전. 단, 난이도가 "실제 노력"과 분리되어 다음이 약화됨.</p>
+    <ul>
+      <li>사용자가 "5분 습관"을 epic으로 설정 → 5분 완료에 80 base EXP. 캡 도달까지 7회 = 35분.</li>
+      <li>"1시간 epic 1회 = 5분짜리 7회"가 동등해짐. 의도된 비례 관계 깨짐.</li>
+    </ul>
+    <p>캡이 있어 "총량" 어뷰징은 막히지만, <strong>노력 대비 보상</strong>은 왜곡됨.</p>
+
+    <h4><span class="id">B4</span> 퀘스트 보너스 EXP는 캡 무시 <span class="badge warn">정책</span></h4>
+    <p><code>GAME_SYSTEM.md</code>의 캡 규정에 보너스 EXP 적용 여부 미명시. 4개 퀘스트 보상 합계는 5+15+잠재 = 한정적이지만, 향후 새 퀘스트 추가 시 캡 우회 통로가 됨. 정책 명시 필요.</p>
+
+    <h4><span class="id">B5</span> 같은 사용자가 다중 디바이스에서 동시 완료 시 캡 누계 race <span class="badge critical">동시성</span></h4>
+    <p><code>getDailyExpSums</code>는 select-then-calc. 두 트랜잭션이 같은 시각에 sum=400을 읽고 각자 80을 분배해 480, 480이 됨 → 합계 960이 되어 캡 초과. (리뷰 #01 R1과 같은 동시성 이슈가 캡에도 영향)</p>
+  </section>
+
+  <section id="r-streak">
+    <h3>1.C 스트릭 보너스</h3>
+
+    <h4><span class="id">C1</span> 주간 습관의 스트릭이 항상 0 <span class="badge critical">Critical 버그</span></h4>
+    <p><code>countStreakBeforeCompletion</code>은 <code>scheduled_date - 1일</code>에 로그가 있는지 확인하는 루프. 주간(weekly) 습관은 정의상 매일 발생하지 않으므로, "월요일마다 완료"하는 사용자에게 "이전 일요일에 로그 있는가?" 질문에 항상 NO. 따라서 <strong>주간 습관은 30주 연속해도 스트릭 1.00×만 적용</strong>. 게임 시스템 문서가 frequency=weekly에 streak_bonus 적용을 전제로 표를 만들었으므로, 의도와 어긋남.</p>
+
+    <h4><span class="id">C2</span> 스트릭 정의의 모호성 <span class="badge info">정의</span></h4>
+    <p>스트릭은 (a) 습관별 연속일 (b) 사용자 전체 연속 활동일 (c) 습관별 연속 발생일 중 어느 것? 현재 구현은 (a)이지만 weekly에서 망가짐. 게임 시스템 문서에 정의 없음.</p>
+
+    <h4><span class="id">C3</span> 스트릭 백필로 1.20×를 인위적으로 만들 수 있음 <span class="badge critical">어뷰징</span></h4>
+    <p>B1과 결합. 과거 30일 백필 → 31일째 새 완료가 1.20× 적용. 정상 사용자는 30일 걸려야 도달.</p>
+
+    <h4><span class="id">C4</span> <code>scheduled_date - 1</code> 일이 비활성 요일이어도 검사한다 <span class="badge warn">UX</span></h4>
+    <p>daily 습관도 마찬가지. 어제 비활성/아카이브 전 상태였어도, 다음 날 완료는 streak=0으로 시작. 사용자 입장에서 "내가 일주일을 채웠는데 streak이 0"이라는 혼란 가능.</p>
+  </section>
+
+  <section id="r-class">
+    <h3>1.D 직업 해금</h3>
+
+    <h4><span class="id">D1</span> 단일-스탯 직업이 다중-스탯 직업보다 어렵다 <span class="badge warn">밸런스</span></h4>
+    <p>필요 stat_exp 합계 비교 (stat 레벨 N에 필요한 EXP = <code>80·(N-1)²</code>):</p>
+    <table>
+      <thead><tr><th>Class</th><th>조건</th><th style="text-align:right">합계 EXP</th></tr></thead>
+      <tbody>
+        <tr><td>Bard</td><td>CHA≥4 + CRE≥3</td><td style="text-align:right">720 + 320 = <strong>1,040</strong></td></tr>
+        <tr><td>Alchemist</td><td>INT≥3 + VIT≥4</td><td style="text-align:right">320 + 720 = <strong>1,040</strong></td></tr>
+        <tr><td>Ranger</td><td>STR≥3 + DEX≥4</td><td style="text-align:right">320 + 720 = <strong>1,040</strong></td></tr>
+        <tr><td>Scholar</td><td>INT≥5</td><td style="text-align:right"><strong>1,280</strong></td></tr>
+        <tr><td>Warrior</td><td>STR≥5</td><td style="text-align:right"><strong>1,280</strong></td></tr>
+        <tr><td>Sage</td><td>WIS≥5</td><td style="text-align:right"><strong>1,280</strong></td></tr>
+        <tr><td>Architect</td><td>INT≥3 + DEX≥5</td><td style="text-align:right">320 + 1,280 = <strong>1,600</strong></td></tr>
+      </tbody>
+    </table>
+    <p>결과: "한 분야에 집중"하는 사용자(Scholar/Warrior/Sage)가 "두 분야 균형"보다 <strong>더 오래</strong> 걸려야 첫 직업 해금. 게임 디자인 의도와 반대일 가능성. 의도가 "균형형 사용자에게 보상"이라면 좋지만, "집중형 사용자도 합당한 보상"을 원한다면 단일-스탯 임계치를 4로 낮추거나 보상 강화 필요.</p>
+
+    <h4><span class="id">D2</span> 해금 후 회수 없음 <span class="badge info">정책</span></h4>
+    <p>사용자가 INT 습관을 모두 삭제해도 INT EXP는 남고 Scholar는 유지. 의도된 디자인일 수 있으나 명문화 필요.</p>
+
+    <h4><span class="id">D3</span> 다중 동시 해금의 사용자 혼란 <span class="badge warn">UX</span></h4>
+    <p>한 번의 습관 완료로 stat level이 여러 임계를 동시에 넘으면 (예: INT 4→5와 동시에 INT 3+VIT 4 조건도 만족), 2개 클래스 동시 해금. 알림과 피드가 동시에 다발적으로 발생 → 첫 경험이 압도적일 수 있음.</p>
+
+    <h4><span class="id">D4</span> <code>passive_bonus</code> 미사용 <span class="badge info">미구현</span></h4>
+    <p>스키마에 <code>class_definitions.passive_bonus jsonb</code>가 있고 시드에서 <code>{}</code>로 설정. 실제로 적용되는 보너스 없음. 사용자에게 "직업 선택의 효과"가 없음 — 단순 라벨. MVP 정책상 OK지만, "직업 = RPG 핵심"이라는 제품 약속과 거리가 있음.</p>
+
+    <h4><span class="id">D5</span> 클래스 조건과 코드의 분리 <span class="badge warn">일관성</span></h4>
+    <p><code>class_definitions.requirements</code>는 표시용, 실제 판정은 코드 하드코딩. 게임 밸런스를 데이터로 조정 못 함. (리뷰 #01 M3과 중복)</p>
+  </section>
+
+  <section id="r-fail">
+    <h3>1.E 실패 · 미완료 · 중복</h3>
+
+    <h4><span class="id">E1</span> 실패/미완료가 도메인 모델에 없다 <span class="badge info">정책</span></h4>
+    <p>"habit_log 부재 = 미완료" 모델. 회복 지향 UX 메시지("어제는 쉬어가도 괜찮아요")를 보여주려면 누락 감지 로직이 매번 조회 시점에 계산되어야 함. 성능과 일관성 모두 부담.</p>
+
+    <h4><span class="id">E2</span> 중복 완료가 항상 409 <span class="badge warn">UX</span></h4>
+    <p><code>assertNoExistingHabitLog</code>가 무조건 ConflictException. 모바일에서 네트워크 재시도로 같은 요청이 두 번 도착하면 두 번째는 에러가 됨 → 사용자 경험상 "이미 완료했어요" 화면이 아니라 "오류" 화면을 봄. 권고: 동일 요청의 멱등 응답(첫 결과 재구성) 또는 200 OK with <code>already_completed: true</code> 필드.</p>
+
+    <h4><span class="id">E3</span> 비활성 요일에 대한 BadRequest가 사용자 혼란 <span class="badge warn">UX</span></h4>
+    <p>주간 습관(월요일)을 일요일 끝자락에 완료 시도 → <code>isDue(habit, "2026-05-10") = false</code> → 400. 사용자는 "버튼이 보이는데 왜 안 됨?" 일 수 있음. 클라이언트가 비활성 요일에 완료 버튼을 비활성화해야 하지만, 서버도 친절한 에러 메시지 필요.</p>
+
+    <h4><span class="id">E4</span> 아카이브 직전/직후의 race <span class="badge info">동시성</span></h4>
+    <p>사용자가 완료 버튼을 누르는 순간 다른 디바이스에서 아카이브. 한쪽은 성공, 한쪽은 NotFound. 동시성 결정론 부재. 게임 진행에는 큰 영향 없으나 명시 필요.</p>
+
+    <h4><span class="id">E5</span> 자정 직전 완료의 "이중 카운트" 가능 <span class="badge warn">밸런스</span></h4>
+    <p>사용자가 KST 23:55에 완료, 그 후 KST 00:05 (다음날)에 같은 습관을 "오늘" 다시 완료하려고 함. <code>scheduled_date</code>가 달라졌으니 또 가능. 자정 직전 완료의 "이중 카운트"가 매일 가능. 정상 동작이지만, 사용자 입장에선 "5분 차이로 2일치 EXP" → 의도된 디자인인지 확인.</p>
+  </section>
+
+  <section id="r-tz">
+    <h3>1.F 시간대 · 날짜 계산</h3>
+
+    <h4><span class="id">F1</span> scheduled_date는 서버가 결정해야 한다 <span class="badge critical">Critical</span></h4>
+    <p>현재 <code>POST /habits/{id}/complete</code> 요청 본문이 <code>scheduled_date</code>를 받는다. 이를 신뢰하면 B1, B2가 모두 가능. 해결: 서버가 <code>profile.timezone</code> + <code>now()</code>로 결정하고, 클라이언트 입력은 무시 또는 같은 값만 허용. <strong>또는</strong> <code>scheduled_date</code>를 서버 today의 ±1일 grace window로 강제 검증.</p>
+
+    <h4><span class="id">F2</span> timezone 변경 빈도/이력 미보관 <span class="badge warn">관측성</span></h4>
+    <p>사용자가 timezone을 자유롭게 매일 바꾼다고 해도 시스템상 정상. 어뷰징 추적이 어렵다. 변경 이력 로그 또는 일일 변경 횟수 제한 필요.</p>
+
+    <h4><span class="id">F3</span> ISO 주 vs 한국식 주 <span class="badge warn">UX</span></h4>
+    <p><code>getIsoWeekKey</code>는 월요일 시작. 한국 사용자 직관은 일요일 시작. <code>weekly_stat</code> 퀘스트가 "이번 주"라는 문구를 쓸 텐데, 그게 월요일~일요일이라는 게 어색할 수 있음. 또한 사용자가 일요일 23:55에 INT 습관을 4회 완료한 후 월요일 00:05에 5회째 완료하면, ISO 기준 "다른 주"라 weekly_stat이 reset되어 진행이 사라짐 → 사용자 충격.</p>
+
+    <h4><span class="id">F4</span> timezone 문자열 검증 없음 <span class="badge warn">입력 검증</span></h4>
+    <p><code>default_visibility</code>처럼 IANA TZ 화이트리스트가 없다. 사용자가 잘못된 문자열을 보내면 <code>Intl.DateTimeFormat</code>에서 어떻게 동작하는지 불확실. 부적절 입력에 RangeError 가능성.</p>
+
+    <h4><span class="id">F5</span> <code>getUtcWeekday(scheduledDate)</code> 의미 <span class="badge ok">의도된 동작</span></h4>
+    <p>날짜 문자열의 weekday는 timezone-independent(같은 달력 날짜는 어디서나 같은 요일). 안전. 다만 함수명이 "Utc"여서 오해 소지.</p>
+
+    <h4><span class="id">F6</span> 일/주 퀘스트 리셋이 timezone-aware인가 <span class="badge ok">의도된 동작</span></h4>
+    <p>daily 퀘스트의 <code>period_key = scheduled_date</code>. 사용자 TZ로 today를 결정하면 일관성 유지. 단, ensureProgress 호출 시점이 listQuests 또는 applyHabitCompletion — <code>applyHabitCompletion</code>은 <code>scheduled_date</code> 인자를 사용하므로 일관됨. <code>listQuests</code>는 <code>getCurrentDateStringForTimezone(profile.timezone)</code> — 일관. weekly_stat은 <code>getIsoWeekKey(scheduled_date)</code>로 같은 날짜 문자열이면 같은 ISO 주이므로 일관됨.</p>
+
+    <h4><span class="id">F7</span> 신규 가입 사용자의 첫 today <span class="badge warn">UX</span></h4>
+    <p>미국에서 가입 → <code>profile.timezone</code> 기본값 <code>Asia/Seoul</code> → 첫 today가 한국 시간 today. 첫 화면이 잘못 표시될 수 있음. 가입 시 클라이언트가 TZ를 함께 전송해야 함.</p>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 2. 필수 엣지케이스 테스트                     -->
+<!-- ============================================ -->
+<div class="part" id="tests">
+  <div class="part-header">
+    <div class="label">SECTION 2</div>
+    <h2>필수 엣지케이스 테스트</h2>
+    <p>각 항목은 단위 또는 통합 테스트로 분리 가능. 현재 구현에서 의도적으로 실패할 케이스는 후속 PR에서 규칙 적용 후 통과 예정으로 표시합니다.</p>
+  </div>
+
+  <section>
+    <h3>2.G EXP 계산</h3>
+    <ol class="test-list">
+      <li>4난이도 × 2주기 × 5스트릭 구간 = <strong>40 케이스 매트릭스</strong>. 기대값을 테이블에 명시(수동 계산 검증 포함).</li>
+      <li>스트릭 임계 경계: 2/3, 6/7, 13/14, 29/30에서 multiplier 변화 정확.</li>
+      <li>일일 캡 경계: <code>remaining = 0</code> → 0 / <code>remaining = 1</code>, raw = 80 → 1 / 음수 입력 방어 → 0.</li>
+      <li>스탯 캡 경계: 스탯 cap이 일일 cap보다 먼저 도달 (스탯 290 + raw 50 → 10).</li>
+      <li><code>Math.floor</code> 적용 확인: 25 × 1.2 × 1.05 = 31.5 → 31.</li>
+      <li>부동소수점 위험: 80 × 1.2 × 1.20 = 115.2 (잔차 발생 시 <code>Math.floor</code> 안전망 확인).</li>
+    </ol>
+
+    <h3>2.H 레벨 / 스탯 레벨 계산</h3>
+    <ol class="test-list" start="7">
+      <li><code>calculateUserLevel</code>: 0, 99, 100, 399, 400, 899, 900, 8099, 8100에서 정확한 레벨.</li>
+      <li><code>requiredTotalExpForLevel</code>: 1~50 입력에 대한 단조 증가.</li>
+      <li>다중 레벨업: <code>totalExp 99 + 1000</code> → level 1→4 동시 증가, 응답 <code>levelUps</code> 배열에 [2,3,4] 포함.</li>
+      <li>스탯 레벨 임계: stat_exp 79/80, 319/320, 719/720, 1279/1280.</li>
+    </ol>
+
+    <h3>2.I 클래스 해금</h3>
+    <ol class="test-list" start="11">
+      <li>7개 클래스 각각의 임계 경계: 조건 정확히 만족 시 unlock, 1 EXP 부족 시 미unlock.</li>
+      <li>동시 다중 unlock: INT 4→5 동시에 INT 3+VIT 4도 만족 → Scholar + Alchemist 동시 해금, 이벤트 2건.</li>
+      <li>재완료 시 중복 unlock 없음: 이미 unlock된 클래스는 <code>userClassUnlocks</code> row 재생성 X.</li>
+      <li>클래스 정의 7종 시드 후 <code>getUnlockedClassKeys({모두 5}) = 7종 모두</code>.</li>
+      <li>단일 활성 클래스 invariant: 두 번 select하면 이전 <code>selectedAt</code>이 null로 돌아감.</li>
+    </ol>
+
+    <h3>2.J 중복 · 어뷰징</h3>
+    <ol class="test-list" start="16">
+      <li>동일 (user, habit, date) 두 번째 완료 → 409 (또는 결정에 따라 멱등 200).</li>
+      <li><span class="pill crit">xit</span><code>scheduled_date</code> 백필 거부: today-2 이전 날짜 → 400.</li>
+      <li><span class="pill crit">xit</span><code>scheduled_date</code> 미래 거부: today+1 이후 → 400.</li>
+      <li><span class="pill crit">xit</span>timezone 변경 후 캡 우회 방지: 같은 UTC 24시간 내에 캡이 풀리지 않음.</li>
+      <li>비활성 요일 완료 시도 → 400 with 친절한 메시지.</li>
+      <li>다중 디바이스 동시 완료 race: 두 다른 습관 동시 완료 → 둘 다 성공 + EXP 합 정확.</li>
+      <li>캡 race: 잔여 캡 50일 때 80짜리 두 완료 동시 → 합계가 캡을 넘지 않음.</li>
+    </ol>
+
+    <h3>2.K 스트릭</h3>
+    <ol class="test-list" start="23">
+      <li><span class="pill crit">xit</span>주간 습관 스트릭: 매주 월요일 5주 완료 → 5주차 streak=4, multiplier 1.05× 이상.</li>
+      <li>일간 습관 스트릭: 30일 연속 완료 후 31일째 multiplier = 1.20.</li>
+      <li>스트릭 끊김: 14일 연속 후 1일 스킵 → 16일째 streak=0, multiplier=1.00.</li>
+      <li>백필로 인한 스트릭 인플레이션: scheduled_date 백필 차단 시 비정상 스트릭이 생기지 않음.</li>
+    </ol>
+
+    <h3>2.L 퀘스트</h3>
+    <ol class="test-list" start="27">
+      <li>daily_completion idempotency: 같은 <code>habit_log_id</code>를 두 번 처리해도 progress 1번만 증가.</li>
+      <li>weekly_stat 정합성: INT 습관 5회 완료 시 <code>weekly_knowledge_tower</code> 진행 5/5.</li>
+      <li>주 경계 롤오버: 5/9 일요일 4회 + 5/11 월요일 1회 → ISO 주 다르면 reset됨 (F3 결정 반영).</li>
+      <li>claim 후 다시 claim → 409.</li>
+      <li>completed가 아닌 active 상태에서 claim → 409.</li>
+      <li>보상 EXP 적용: <code>bonus_exp 15</code>가 user_growth.total_exp에 정확 반영 (캡 정책 결정 후).</li>
+    </ol>
+
+    <h3>2.M 시간대</h3>
+    <ol class="test-list" start="33">
+      <li>KST 사용자가 KST 23:59에 완료 → <code>scheduled_date</code> = "오늘". 동일 사용자가 KST 00:01에 완료 → "내일", 둘 다 성공.</li>
+      <li>PST 사용자와 KST 사용자가 같은 UTC 시각에 완료 → 각자 자신의 today 날짜.</li>
+      <li>timezone 변경 직후 today: KST → UTC 변경 후 <code>GET /habits/today</code> 응답 날짜가 UTC today와 일치.</li>
+      <li><span class="pill warn">xit</span>잘못된 timezone 문자열 (<code>"Mars/Olympus"</code>) 변경 시도 → 400.</li>
+    </ol>
+
+    <h3>2.N 프라이버시 · 회복</h3>
+    <ol class="test-list" start="37">
+      <li>미완료 습관(habit_log 부재)이 feed에 노출되지 않음.</li>
+      <li>PRIVATE 습관 완료 시 <code>feed_posts</code> row 생성 없음.</li>
+      <li>PRIVATE 사용자의 <code>level_up</code>은 본인 외 비노출 (리뷰 #01 G1 작업 후).</li>
+    </ol>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 3. 수정 권장 규칙                              -->
+<!-- ============================================ -->
+<div class="part" id="rules">
+  <div class="part-header">
+    <div class="label">SECTION 3</div>
+    <h2>수정 권장 규칙</h2>
+    <p>구현 전 또는 다음 PR에서 반영해야 할 규칙 보완안. 각 규칙은 <code>R-?</code>로 번호를 부여해 후속 작업과 테스트가 참조할 수 있게 합니다.</p>
+  </div>
+
+  <section>
+    <h4><span class="id">R-1</span> <code>scheduled_date</code>는 서버가 결정한다 <span class="badge critical">Critical</span></h4>
+    <ul>
+      <li>클라이언트는 보내지 않거나, "오늘만" 전송 가능. 서버가 <code>profile.timezone</code>과 <code>now()</code>로 결정.</li>
+      <li>Grace window: 늦은 밤 사용자 배려를 위해 <code>[server_today - 1, server_today]</code>까지 허용, 그 이상 과거/미래는 400.</li>
+      <li><code>habit_logs.scheduled_date</code>는 서버가 채운다.</li>
+    </ul>
+
+    <h4><span class="id">R-2</span> 일일 캡 키를 timezone 조작에 강건하게</h4>
+    <ul>
+      <li>옵션 (a): 캡 키를 <code>(user_id, scheduled_date)</code>로 유지하되 R-1로 보강.</li>
+      <li>옵션 (b): 캡을 "UTC 24시간 슬라이딩 윈도우"로 계산 (TZ 변경에 영향 없음).</li>
+      <li>옵션 (c): timezone 변경 빈도 제한 (예: 24시간에 1회).</li>
+    </ul>
+    <div class="callout">추천: R-1 + (c). 단순하고 직관적.</div>
+
+    <h4><span class="id">R-3</span> 스트릭 정의 명문화 + 주간 습관 보정 <span class="badge critical">버그 수정</span></h4>
+    <ul>
+      <li>"스트릭 = 직전 <em>scheduled</em> 발생일에 로그가 있고, 그 이전도 연속"으로 재정의.</li>
+      <li>daily: 어제 로그 있음 → +1. weekly(<code>weekdays=[1]</code>): 직전 월요일(7일 전) 로그 있음 → +1.</li>
+      <li>또는 명시적으로 "주간 습관에는 스트릭 미적용"으로 단순화하고 문서에 명기.</li>
+    </ul>
+    <div class="callout ok">권장: occurrence-based streak (첫 번째 정의).</div>
+
+    <h4><span class="id">R-4</span> 난이도 인플레이션 대응</h4>
+    <ul>
+      <li>단기: 캡으로 총량 제한 — 현재로도 OK.</li>
+      <li>중기: "사용자가 epic으로 지정한 습관의 비율이 90% 이상이면 hard 이하 보너스" 같은 정규화. 또는 카테고리별 기대 난이도 가이드 표시.</li>
+      <li>MVP에서는 명시적 정책 결정만 문서화: "난이도는 사용자 자체 신고를 신뢰하되, 캡으로 총량 제한한다."</li>
+    </ul>
+
+    <h4><span class="id">R-5</span> 퀘스트 보너스 EXP의 캡 정책 결정</h4>
+    <ul>
+      <li>옵션 (a): 일일 캡에 포함 → 보상 EXP도 캡 적용.</li>
+      <li>옵션 (b): 보너스 EXP는 별도 트랙(캡 미적용).</li>
+    </ul>
+    <div class="callout">추천: (a). 시스템 일관성 + 어뷰징 차단.</div>
+
+    <h4><span class="id">R-6</span> 직업 해금 곡선 검토</h4>
+    <ul>
+      <li>단일-스탯 직업 임계를 5 → 4로 낮춰 합계 720 EXP로 다중-스탯 직업과 동등하게.</li>
+      <li>또는 단일-스탯 직업은 그대로 두되, 다중-스탯 직업에 추가 조건(예: 모든 stat이 ≥2)을 부여해 균형형 사용자를 약간 늦춤.</li>
+      <li>결정 후 <code>class_definitions.requirements</code>를 단일 진실 출처로 만들 것.</li>
+    </ul>
+
+    <h4><span class="id">R-7</span> 중복 완료 응답 정책 결정</h4>
+    <ul>
+      <li>게임 시스템 문서가 "idempotent 또는 conflict" 둘 다 허용.</li>
+      <li>모바일 재시도 시나리오를 고려해 멱등 응답(<code>already_completed: true</code> 필드 포함 200 OK) 권장.</li>
+      <li>결정을 OpenAPI와 <code>ACCEPTANCE_CRITERIA.md</code>에 명문화.</li>
+    </ul>
+
+    <h4><span class="id">R-8</span> <code>next_level_exp</code>의 의미 명확화</h4>
+    <p>"다음 레벨에 도달하기 위한 누적 EXP 절댓값"이라고 명시하거나, <code>exp_to_next_level</code> 필드로 추가(차이값). 클라이언트 카피와 일치하게.</p>
+
+    <h4><span class="id">R-9</span> 다중 동시 해금의 UX 가이드</h4>
+    <p>같은 완료에서 2개 이상 클래스 해금 시, 알림과 피드 게시물을 일괄 묶기. "두 가지 길이 열렸어요"처럼 메시지 일원화. (MVP에 컴포넌트로는 어려우면 알림 2건이라도 OK, 정책만 결정.)</p>
+
+    <h4><span class="id">R-10</span> 회복 지향 카피 가이드 (게임 시스템 문서 보강)</h4>
+    <ul>
+      <li>좋음: "오늘은 한 발만 더 걷는 날이에요"</li>
+      <li>나쁨: "어제 못 했어요", "스트릭이 끊겼어요"</li>
+    </ul>
+    <p>게임 시스템에 직접 영향은 적으나, 실패 처리 정책의 일부.</p>
+
+    <h4><span class="id">R-11</span> timezone 변경 시 사용자 안내 + 제한</h4>
+    <ul>
+      <li><code>PATCH /me/profile</code>에서 timezone 변경 시 24시간 쿨다운 또는 일일 1회 제한.</li>
+      <li>변경 이력 <code>event_logs(timezone_changed)</code> 기록.</li>
+    </ul>
+
+    <h4><span class="id">R-12</span> ISO 주 vs 일요일 시작 결정</h4>
+    <p>MVP는 단순함을 위해 ISO 주(월요일 시작) 유지를 권장하되, <strong>UI에서 주 시작을 명시</strong>("월요일~일요일 5회"). 만약 일요일 시작으로 바꾼다면 <code>getIsoWeekKey</code>를 대체하는 헬퍼 필요(범위 외).</p>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 4. Codex 지시문                                -->
+<!-- ============================================ -->
+<div class="part" id="prompt">
+  <div class="part-header">
+    <div class="label">SECTION 4</div>
+    <h2>Codex에게 전달할 테스트 작성 지시문</h2>
+    <p>아래 프롬프트를 그대로 전달하면 위 엣지케이스 테스트가 생성됩니다. 코드 본체는 후속 PR에서 다루고, 본 PR은 <strong>테스트 추가 + 실패 표시(xit / it.failing)</strong>까지만 진행합니다.</p>
+  </div>
+
+  <section>
+<pre><code>역할: Questory 게임 규칙 엣지케이스 테스트 작성.
+
+전제:
+- 본 PR은 테스트 케이스만 추가한다. 게임 규칙 자체의 코드는 수정하지 않는다.
+- 현재 구현에서 의도적으로 실패할 테스트는 `xit` 또는 `it.failing`으로 표시하고,
+  주석으로 "후속 PR에서 R-?? 규칙 적용 후 통과 예정"이라고 명시한다.
+- 모든 케이스는 결정적(deterministic)이어야 한다. 시간이 필요한 케이스는 의존성 주입 또는
+  fake clock을 사용한다.
+- Korean copy in test 설명은 허용, identifier는 영어.
+
+대상 파일:
+1) packages/shared/src/exp.spec.ts 확장
+2) packages/shared/src/completion.spec.ts 확장
+3) packages/shared/src/date.spec.ts 신규
+4) apps/api/src/habits/completion-policy.spec.ts 확장
+5) apps/api/test/e2e/completion.e2e-spec.ts 신규
+6) apps/api/test/e2e/quests.e2e-spec.ts 신규
+7) apps/api/test/e2e/classes.e2e-spec.ts 신규
+
+작성할 테스트 그룹:
+
+A. EXP 매트릭스 (exp.spec.ts)
+- 4 난이도 × 2 주기 × 5 스트릭 구간 = 40 케이스. 테이블 드라이븐.
+- 각 케이스의 기대 expGained를 주석에 수동 계산으로 표시.
+- 스트릭 임계 경계 (2/3, 6/7, 13/14, 29/30) 각 4쌍.
+- 캡 경계 (remaining 0/1, 음수 방어).
+- `Math.floor` 의도: 31.5 → 31, 115.2 → 115.
+
+B. 레벨 곡선 (exp.spec.ts)
+- calculateUserLevel: 0, 99, 100, 101, 399, 400, 899, 900, 8099, 8100 각 1 케이스.
+- requiredTotalExpForLevel: 1~10에 대해 단조 증가.
+- next_level_exp 의미: 현재 응답이 "누적 EXP"인지 확인하는 명시적 케이스.
+
+C. 스탯 레벨 + 클래스 해금 (exp.spec.ts)
+- calculateStatLevel: 79/80, 319/320, 719/720, 1279/1280.
+- getUnlockedClassKeys 7 클래스 각각:
+  - 정확히 임계 충족 → 포함
+  - 임계 -1 → 미포함
+  - 모든 스탯 5 → 7 클래스 모두 포함
+  - 예: INT=4, VIT=4 → alchemist 미포함, ranger 등 미포함
+- 다중 동시 해금: 단일 stat level-up이 2 클래스 임계를 동시에 넘는 케이스.
+
+D. 스트릭 정의 (completion.spec.ts)
+- daily 30일 연속 → 31일째 streak count = 30, multiplier = 1.20.
+- daily 14일 연속 + 1일 스킵 + 다시 완료 → streak = 0.
+- ** xit ** weekly 5주 연속 → 5주차 streak count = 4 (R-3 적용 후 통과).
+- weekly_stat 퀘스트 정의에 따른 occurrence 기반 스트릭.
+
+E. 날짜 헬퍼 (date.spec.ts)
+- assertDateString 정상/비정상 입력.
+- getCurrentDateStringForTimezone:
+  - KST(Asia/Seoul) vs UTC vs Pacific/Pago_Pago에서 같은 Date 인스턴스로 호출 시
+    예상되는 date 문자열.
+  - 잘못된 TZ 문자열 → 예외 또는 fallback 동작 검증.
+- getIsoWeekKey: 2026-01-01(수)는 2025-W53이어야 함, 2026-01-05(월)은 2026-W02.
+- addDays: 음수, 0, 윤년 경계.
+
+F. 중복 완료 정책 (completion-policy.spec.ts)
+- 동일 (user, habit, date) 두 번째 호출 → ConflictException.
+- ** xit ** 멱등 응답 옵션이 적용된 경우 → 200 OK + already_completed=true (R-7 적용 후).
+
+G. 통합 e2e — 습관 완료 핵심 (completion.e2e-spec.ts)
+- 신규 가입 → 습관 생성 → today 등장 → 완료 → growth/quest/feed 골든 패스.
+- 비공개 습관 완료 시 다른 사용자의 GET /feed에 미노출.
+- 다중 레벨업: 한 번의 완료에서 totalExp가 0→1000일 때 levelUps 배열 [2,3,4] 포함,
+  event_logs에 level_up 3건 기록.
+- 캡 경계: 같은 사용자가 같은 날 여러 epic 습관 완료 시 합계가 500을 넘지 않음.
+- 스탯 캡: INT 습관만 다회 완료 시 INT EXP가 일일 300을 넘지 않음, 추가 완료의 expGained=0.
+- ** xit ** 동시성: Promise.all로 두 다른 습관 동시 완료 시 총 EXP 정확 (R-동시성 적용 후).
+
+H. 어뷰징 차단 (completion.e2e-spec.ts)
+- ** xit ** scheduled_date 백필 (today - 2): 400 (R-1 적용 후).
+- ** xit ** scheduled_date 미래 (today + 1): 400 (R-1 적용 후).
+- ** xit ** timezone 변경 직후 같은 UTC 시각에 추가 EXP 적립 차단 (R-2 적용 후).
+- ** xit ** timezone 변경 빈도 제한: 같은 UTC 24h 내 2번째 변경 거부 (R-11 적용 후).
+
+I. 퀘스트 (quests.e2e-spec.ts)
+- daily_completion idempotency: 같은 habit_log_id 두 번 적용해도 progress 1만 증가.
+- weekly_stat 정합성: INT 5회 → 5/5.
+- 주 경계: 일요일 4회 + 월요일 1회 → ISO 주 다르면 reset, 같은 ISO 주이면 5/5.
+- claim 후 재claim → 409.
+- 미완료 상태에서 claim → 409.
+- 보너스 EXP 적용 후 user_growth.total_exp 정확 (R-5 결정 반영).
+
+J. 클래스 (classes.e2e-spec.ts)
+- 7 클래스 시드 후 listClasses 응답이 7건.
+- 모든 stat 0 상태에서 모두 locked.
+- INT 1280 EXP 도달 시 Scholar unlocked, 다른 6개 locked.
+- 동시 해금: INT 1280 + VIT 720 → Scholar + Alchemist 둘 다 unlocked.
+- locked 클래스 select 시도 → 403.
+- 다른 사용자 unlock 상태는 자기 자신과 독립.
+- select 후 다른 unlocked 선택 시 이전 활성 해제.
+
+K. 시간대 (completion.e2e-spec.ts)
+- 사용자 timezone을 KST로 두고 KST 23:59에 완료 → scheduled_date가 KST today.
+- 같은 사용자가 timezone을 UTC로 바꾼 후 GET /habits/today → UTC today 반환.
+- ** xit ** 잘못된 timezone 문자열 PATCH 거부 (R-?? 적용 후).
+
+마무리:
+- 모든 xit/it.failing 케이스에 "후속 PR: R-?? 규칙 적용 후 통과 예정" 주석을 적는다.
+- 본 PR 머지 후, 규칙 적용 PR이 xit을 it으로 바꾸면서 통과시킨다.
+- 테스트는 결정적이어야 하고, 외부 시스템(시간, 네트워크) 의존을 최소화한다.
+- 데이터베이스가 필요한 e2e는 Postgres 컨테이너 또는 Testcontainers를 가정.
+  세팅 방법을 README의 "테스트 환경" 섹션에 명시.</code></pre>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 5. 한 줄 요약                                  -->
+<!-- ============================================ -->
+<div class="part" id="summary">
+  <div class="part-header">
+    <div class="label">SECTION 5</div>
+    <h2>한 줄 요약</h2>
+  </div>
+  <section>
+    <div class="callout">
+      규칙 자체는 단순·결정적으로 잘 설계되었으나, <strong>(1) <code>scheduled_date</code>의 클라이언트 신뢰</strong>와 <strong>(2) timezone 변경의 자유</strong>라는 두 입력 통제 누락이 일일 캡·스트릭·주간 퀘스트 모두를 우회 가능하게 만듭니다. 추가로 <strong>(3) 주간 습관에서 스트릭이 항상 0</strong>인 구현 버그와 <strong>(4) 단일-스탯 직업이 다중-스탯 직업보다 어렵게 설계된 비대칭</strong>이 첫 PR 머지 전에 결정·반영되어야 합니다.
+    </div>
+  </section>
+</div>
+
+<footer>
+  Questory Game Systems Review #02 · Generated by Claude · Static document, no live data binding.
+</footer>
+
+</div>
+</body>
+</html>

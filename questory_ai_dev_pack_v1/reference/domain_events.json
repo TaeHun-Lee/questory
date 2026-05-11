@@ -1,0 +1,27 @@
+[
+  {
+    "event_name": "habit_completed",
+    "description": "A user successfully completed a habit occurrence.",
+    "properties": ["habit_id", "habit_log_id", "stat_type", "difficulty", "exp_gained", "scheduled_date"]
+  },
+  {
+    "event_name": "level_up",
+    "description": "A user's overall level increased.",
+    "properties": ["old_level", "new_level", "total_exp"]
+  },
+  {
+    "event_name": "class_unlocked",
+    "description": "A new class became available to the user.",
+    "properties": ["class_key", "requirements_met"]
+  },
+  {
+    "event_name": "quest_completed",
+    "description": "A quest reached its target progress.",
+    "properties": ["quest_id", "quest_key", "quest_type"]
+  },
+  {
+    "event_name": "report_submitted",
+    "description": "A user submitted a moderation report.",
+    "properties": ["report_id", "target_type", "reason"]
+  }
+]

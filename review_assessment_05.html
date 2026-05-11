@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Questory P0 MVP 종합 재리뷰 #05</title>
+<style>
+  :root {
+    --bg: #f7f6f1;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6a6a6a;
+    --line: #e3e1d8;
+    --accent: #8b1e1e;
+    --accent-soft: #f5e6e6;
+    --warn: #b8860b;
+    --warn-soft: #fbf2dd;
+    --ok: #2e6b3e;
+    --ok-soft: #e3efe6;
+    --info: #2a4d7a;
+    --info-soft: #e3ebf5;
+    --code-bg: #f1efe8;
+    --code-border: #d8d4c5;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+  header.cover {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+  }
+  header.cover .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  header.cover h1 {
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  header.cover p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 760px;
+  }
+  header.cover dl.meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  header.cover .meta dt {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  header.cover .meta dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  .verdict-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 32px;
+  }
+  .verdict-bar .card {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+    background: var(--paper);
+  }
+  .verdict-bar .card .n {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .verdict-bar .card .label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .verdict-bar .fixed   .n { color: var(--ok); }
+  .verdict-bar .missing .n { color: var(--accent); }
+  .verdict-bar .mismatch .n { color: var(--warn); }
+  .verdict-bar .risk    .n { color: var(--info); }
+
+  nav.toc {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 56px;
+  }
+  nav.toc h2 {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 2;
+    column-gap: 32px;
+  }
+  nav.toc li {
+    margin-bottom: 4px;
+    break-inside: avoid;
+  }
+  nav.toc a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav.toc a:hover { text-decoration: underline; }
+
+  .part { margin-bottom: 64px; }
+  .part-header {
+    border-top: 2px solid var(--ink);
+    padding-top: 24px;
+    margin-bottom: 32px;
+  }
+  .part-header .label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .part-header h2 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .part-header p { margin: 0; color: var(--muted); }
+
+  section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  section > h3 {
+    font-size: 19px;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  section > h3 .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+  .badge.fixed    { background: var(--ok-soft);     color: var(--ok); }
+  .badge.missing  { background: var(--accent-soft); color: var(--accent); }
+  .badge.mismatch { background: var(--warn-soft);   color: var(--warn); }
+  .badge.risk     { background: var(--info-soft);   color: var(--info); }
+
+  h4 {
+    font-size: 15px;
+    margin: 24px 0 8px;
+  }
+  h4 .id {
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  h4 .id.warn { color: var(--warn); }
+  h4 .id.info { color: var(--info); }
+  h4 .id.ok   { color: var(--ok); }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 12px 0 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #faf8f1;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  td code, p code, li code {
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: #1f1d18;
+    color: #f5f1e3;
+    padding: 18px 20px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  pre code { background: transparent; border: none; padding: 0; color: inherit; }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin: 12px 0 16px;
+    font-size: 14px;
+  }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.ok   { border-color: var(--ok);   background: var(--ok-soft); }
+  .callout.info { border-color: var(--info); background: var(--info-soft); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+  @media (max-width: 720px) {
+    .wrap { padding: 32px 18px 64px; }
+    header.cover h1 { font-size: 28px; }
+    nav.toc ol { columns: 1; }
+    section { padding: 20px 18px; }
+    .verdict-bar { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .wrap { max-width: none; padding: 0; }
+    section, nav.toc { box-shadow: none; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+    .part, section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div class="eyebrow">Questory MVP · Comprehensive Re-review</div>
+  <h1>P0 MVP 종합 재리뷰 #05</h1>
+  <p>현재 저장소의 백엔드 / 공유 / 모바일 / DB 마이그레이션 / OpenAPI 상태를 P0 기준으로 다시 점검합니다. 이전 리뷰(#01–#03) 이후 상당한 진전이 있었습니다. 본 보고서는 (1) Codex가 처리한 항목, (2) 여전히 누락된 P0, (3) 새로 드러난 설계 불일치, (4) 위험한 결정, (5) 다음 Codex 작업 지시문 순으로 정리합니다.</p>
+  <dl class="meta">
+    <div><dt>Scope</dt><dd>P0 MVP — apps/api, packages/shared, apps/mobile, prisma</dd></div>
+    <div><dt>Mode</dt><dd>코드 미수정, 리뷰만</dd></div>
+    <div><dt>Baseline</dt><dd>리뷰 #01 · #02 · #03</dd></div>
+    <div><dt>Status</dt><dd>출시 직전 — 누락 3건 + 불일치 8건 남음</dd></div>
+  </dl>
+  <div class="verdict-bar">
+    <div class="card fixed"><div class="n">20</div><div class="label">이전 지적 완료</div></div>
+    <div class="card missing"><div class="n">3</div><div class="label">P0 누락</div></div>
+    <div class="card mismatch"><div class="n">8</div><div class="label">설계 불일치</div></div>
+    <div class="card risk"><div class="n">5</div><div class="label">위험한 결정</div></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#fixed">1. Codex가 처리 완료한 항목</a></li>
+    <li><a href="#missing">2. 여전히 누락된 P0 기능</a></li>
+    <li><a href="#mismatch">3. 새로 드러난 설계 불일치</a></li>
+    <li><a href="#risk">4. 위험한 기술적 결정</a></li>
+    <li><a href="#tasks">5. 다음 Codex 작업 지시문</a></li>
+    <li><a href="#priority">6. 우선순위 P0 / P1</a></li>
+    <li><a href="#summary">7. 한 줄 요약</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================ -->
+<!-- 1. FIXED                                      -->
+<!-- ============================================ -->
+<div class="part" id="fixed">
+  <div class="part-header">
+    <div class="label">SECTION 1</div>
+    <h2>Codex가 처리 완료한 항목</h2>
+    <p>리뷰 #01 ~ #03에서 지적한 critical / P0 항목 중 현 저장소에 반영된 것들입니다.</p>
+  </div>
+
+  <section>
+    <h3>1.1 운영 안전망 <span class="badge fixed">Done</span></h3>
+    <ul>
+      <li><strong>JWT secret fallback 제거</strong> — <code>common/config.ts</code>의 <code>validateEnvironment</code>가 <code>DATABASE_URL / JWT_ACCESS_SECRET / JWT_REFRESH_SECRET</code>을 부팅 시 검증, 누락 시 throw. <code>JwtModule</code>은 <code>configService.getOrThrow</code> 사용.</li>
+      <li><strong>레이트 리미트 도입</strong> — <code>ThrottlerModule</code> 글로벌 60req/60s + <code>@Throttle({ limit: 10, ttl: 60000 })</code>가 signup / login / habit complete에 강화 적용.</li>
+      <li><strong>헬스체크 엔드포인트</strong> — <code>GET /health</code> (security: []) → <code>SELECT 1</code> + <code>{ status, db, timestamp }</code>.</li>
+      <li><strong>초기 Prisma 마이그레이션</strong> — <code>apps/api/prisma/migrations/20260511000000_initial/migration.sql</code> 커밋됨 (359줄, 13개 enum + 모든 테이블 + FK).</li>
+      <li><strong><code>user_growth</code> 행 잠금</strong> — <code>growthService.lockUserGrowth(userId, tx)</code>가 <code>SELECT … FOR UPDATE</code>를 트랜잭션 시작 직후 실행. <code>applyCompletionExp</code>/<code>applyBonusExp</code> 양쪽에서 호출.</li>
+    </ul>
+
+    <h3>2.1 P0 누락 기능 복구 <span class="badge fixed">Done</span></h3>
+    <ul>
+      <li><strong>계정 삭제 placeholder</strong> — <code>DELETE /me</code> → 204, <code>users.deletedAt = now()</code> + <code>account_deletion_requested</code> 이벤트.</li>
+      <li><strong>레벨업 / 클래스 해금 / 퀘스트 완료 → 피드 자동 생성</strong> — 4 종 모두 <code>habits.service.completeHabit</code> 트랜잭션 안에서 생성.</li>
+      <li><strong>잠금 클래스 진행도 응답</strong> — <code>ClassState</code>에 <code>missing: { stat → 부족 레벨 }</code>, <code>progress_summary: "Scholar 해금까지 INT 레벨 1 남았습니다."</code>.</li>
+      <li><strong>OpenAPI 상태 코드 일치</strong> — <code>POST /auth/login, /habits/{id}/complete, /classes/{id}/select, /quests/{id}/claim</code>에 <code>@HttpCode(200)</code> 부착.</li>
+      <li><strong>중복 완료 한국어 메시지</strong> — P2002 catch에서 <code>"이미 오늘 완료했습니다."</code> 반환 (단, 정상 경로와 메시지 불일치 — <a href="#mismatch">3.M2</a>).</li>
+    </ul>
+
+    <h3>1.3 정확성 / 정책 <span class="badge fixed">Done</span></h3>
+    <ul>
+      <li><strong><code>scheduled_date</code>는 서버가 결정</strong> — <code>resolveCompletionDate</code>가 사용자 timezone 기준 today / yesterday만 허용, 그 밖은 400. (B1 어뷰징 차단)</li>
+      <li><strong>주간 습관 스트릭 보정</strong> — <code>completion.ts: getPreviousScheduledDate</code>가 frequency / weekdays / startDate를 받아 occurrence-based로 이전 일정을 찾음. 단위 테스트도 추가.</li>
+      <li><strong><code>resolveWeekdays</code>의 사용자 timezone</strong> — 하드코딩 <code>'Asia/Seoul'</code> 제거, 호출처에서 timezone 전달.</li>
+      <li><strong>timezone 검증</strong> — <code>assertValidTimezone</code>이 <code>Intl.DateTimeFormat</code> 시도로 IANA 유효성 검사. <code>PATCH /me/profile</code>에서 잘못된 값 400.</li>
+      <li><strong>timezone 변경 이벤트 로그</strong> — <code>event_logs(timezone_changed)</code> 기록 (from / to).</li>
+      <li><strong>양방향 차단 필터</strong> — <code>feed.service.getBlockedEitherWayUserIds</code>가 <code>OR: [blockerId, blockedUserId]</code>로 양쪽 모두 제외.</li>
+      <li><strong><code>exp_to_next_level</code> 필드 추가</strong> — Growth 응답에 누적값(<code>next_level_exp</code>)과 차이값(<code>exp_to_next_level</code>) 모두 제공.</li>
+      <li><strong><code>base_exp</code> 활용</strong> — <code>calculateEarnedExpFromBase(habit.baseExp, …)</code>로 저장값을 실제로 사용.</li>
+      <li><strong>FK <code>onDelete</code> 명시</strong> — 마이그레이션의 <code>profiles.active_class_id</code>가 <code>ON DELETE SET NULL</code>. 그 외도 명시적으로 CASCADE / SET NULL 지정.</li>
+    </ul>
+
+    <h3>1.4 테스트 매트릭스 일부 <span class="badge fixed">Partial</span></h3>
+    <ul>
+      <li><strong>EXP 매트릭스 단위 테스트</strong> — 4난이도 × 2주기 × 5스트릭 nested loop로 검증.</li>
+      <li><strong>레벨 임계 9 케이스</strong> + <strong>7 클래스 임계 boundary</strong> 모두 테스트화.</li>
+      <li><strong><code>completion.spec.ts</code></strong>에 <code>getPreviousScheduledDate</code> daily/weekly 케이스, 중복 메시지 검증.</li>
+      <li><strong><code>date.spec.ts</code></strong> 신규 — assertDateString / IANA TZ / ISO week / addDays(윤년 포함).</li>
+      <li><strong><code>habits.service.spec.ts</code></strong> — in-memory db로 10 케이스 (생성·완료·중복·소유권·grace window·KST 자정 경계·주간 스트릭·피드 가시성).</li>
+      <li><strong><code>classes.service.spec.ts</code></strong> — 7 클래스 missing 계산 + 해금 후 상태.</li>
+    </ul>
+
+    <h3>1.5 모바일 골격 <span class="badge fixed">Partial</span></h3>
+    <ul>
+      <li><strong><code>apps/mobile</code></strong> 스캐폴드 — <code>index.html</code>, <code>src/main.ts</code> (927줄), <code>src/api.ts</code>, <code>src/mockAdapter.ts</code> (710줄, 풀 mock), <code>src/types.ts</code>, <code>src/styles.css</code>. 5탭 (today / character / quests / community / profile) + create / result 화면 구현.</li>
+      <li>기본은 mock adapter, <code>localStorage.setItem('questory.apiBaseUrl', …)</code>로 실제 API 연결 가능.</li>
+    </ul>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 2. MISSING                                    -->
+<!-- ============================================ -->
+<div class="part" id="missing">
+  <div class="part-header">
+    <div class="label">SECTION 2</div>
+    <h2>여전히 누락된 P0 기능</h2>
+    <p>이전 리뷰에서 지적했으나 아직 처리되지 않았거나, 재점검 중 새로 식별된 누락 항목.</p>
+  </div>
+
+  <section>
+    <h3>2.1 핵심 누락 <span class="badge missing">3 items</span></h3>
+    <table>
+      <thead><tr><th style="width:7%">ID</th><th style="width:30%">항목</th><th>근거</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>P0-M1</strong></td>
+          <td>API e2e 통합 테스트 부재</td>
+          <td><code>apps/api/test/</code>가 비어 있음. <code>habits.service.spec.ts</code>의 in-memory db 단위 테스트는 풍부하지만, NestJS HTTP 레이어·JwtAuthGuard·ThrottlerGuard·실제 PrismaService를 거치는 e2e가 없음. <code>ACCEPTANCE_CRITERIA.md</code>의 "Transaction" / "Privacy" / API contract 게이트를 자동으로 검증할 수단이 없음.</td>
+        </tr>
+        <tr>
+          <td><strong>P0-M2</strong></td>
+          <td><code>/auth/refresh</code> 엔드포인트 부재</td>
+          <td><code>auth.service.signToken('refresh', …)</code>가 refresh_token을 발급하지만 사용처가 없음. OpenAPI에도 정의 없음. access_token 15분 만료 후 사용자는 재로그인밖에 방법이 없어, 모바일 UX가 매우 나빠짐. 두 가지 선택지: (a) <code>POST /auth/refresh</code> 추가 + rotation, (b) refresh_token 발급 중단.</td>
+        </tr>
+        <tr>
+          <td><strong>P0-M3</strong></td>
+          <td>모바일 플랫폼 — Expo + React Native 미구현</td>
+          <td><code>IMPLEMENTATION_TARGET.md</code>가 <code>"Mobile: Expo + React Native"</code> 확정 결정으로 명시. 현재는 vanilla TypeScript + <code>python3 -m http.server</code>로 서빙되는 웹앱. 푸시 알림 P1 경로, 앱스토어 배포, 디바이스 권한(시간대 자동 감지 등) 모두 불가능. 의도된 MVP 우회라면 <code>DECISIONS_AND_ASSUMPTIONS.md</code> 갱신 필요. 그대로 둘 거면 P0 결정 변경, 아니면 P1으로 명시.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 3. MISMATCH                                   -->
+<!-- ============================================ -->
+<div class="part" id="mismatch">
+  <div class="part-header">
+    <div class="label">SECTION 3</div>
+    <h2>새로 드러난 설계 불일치</h2>
+    <p>구현은 되었으나 내부 일관성이 깨졌거나, 스펙·DB·코드 사이에 미세한 차이가 남은 항목.</p>
+  </div>
+
+  <section>
+    <h3>3.1 정책 / 메시지 일관성 <span class="badge mismatch">8 items</span></h3>
+
+    <h4><span class="id">3.M1</span> <code>getSafeDefaultFeedVisibility</code>의 보수적 클램핑</h4>
+    <p><code>feed.service.createLevelUpPost / createClassUnlockedPost / createQuestCompletedPost</code>는 visibility를 <code>profile.default_visibility</code>가 <code>PARTY_ONLY</code>일 때만 PARTY_ONLY로, 그 외는 모두 <strong>PRIVATE</strong>로 강제. 사용자가 default_visibility를 <code>friends</code>나 <code>public</code>으로 설정해도 무시됨.</p>
+    <p>반면 <code>createHabitCompletionPost</code>는 <code>habit.visibility</code>를 그대로 사용. 즉 같은 사용자가 같은 트랜잭션에서:</p>
+    <ul>
+      <li>PUBLIC 습관 완료 → <code>habit_completed</code> 피드 글이 PUBLIC</li>
+      <li>같은 완료에서 발생한 <code>level_up</code> 피드 글은 PRIVATE</li>
+    </ul>
+    <p>가시성이 한 묶음 안에서 비대칭. 안전 의도라면 product 결정으로 명문화하고, 아니면 정책을 통일해야 함.</p>
+
+    <h4><span class="id">3.M2</span> 중복 완료 메시지 이중화</h4>
+    <p><code>completion-policy.ts: assertNoExistingHabitLog</code>는 영문 <code>"Habit occurrence is already completed."</code> 그대로 (정상 경로, 사전 검사). <code>habits.service.ts</code>의 P2002 catch는 한국어 <code>"이미 오늘 완료했습니다."</code>. 같은 시나리오의 응답이 호출 타이밍(레이스 vs 일반)에 따라 다른 언어로 나옴.</p>
+    <p>UX_FLOWS의 카피("이미 오늘 완료했습니다.")를 일관되게 적용하려면 <code>assertNoExistingHabitLog</code>도 한국어로 통일해야 함. 단위 테스트(<code>completion-policy.spec.ts</code>)는 ConflictException 타입만 검사 — 메시지 검증 없음.</p>
+
+    <h4><span class="id">3.M3</span> <code>ensureCompletionIsNotDuplicate</code>는 데드 코드</h4>
+    <p><code>packages/shared/src/completion.ts</code>의 <code>ensureCompletionIsNotDuplicate</code>는 <code>throw new Error('이미 오늘 완료했습니다.')</code>. 어디서도 호출되지 않음. <code>completion.spec.ts</code>가 이 함수를 테스트하지만, 실제 서비스 흐름은 <code>apps/api/src/habits/completion-policy.ts: assertNoExistingHabitLog</code>를 사용. 같은 의미의 두 함수가 다른 메시지로 양쪽에 존재.</p>
+
+    <h4><span class="id">3.M4</span> 마이그레이션 컬럼 정의 두 가지 사소한 불일치</h4>
+    <ul>
+      <li><code>habit_schedules.start_date DATE NOT NULL DEFAULT CURRENT_TIMESTAMP</code> — DATE 컬럼에 TIMESTAMP 기본값. PostgreSQL이 자동 캐스팅하지만 의도는 <code>CURRENT_DATE</code>가 맞음.</li>
+      <li><code>habit_schedules.weekdays INTEGER[] DEFAULT ARRAY[…]</code> — <code>NOT NULL</code> 누락. Prisma 스키마 (<code>weekdays Int[]</code>)는 비-null로 취급. Prisma 클라이언트와 DB 사이에 nullability mismatch. 일반적으로 Prisma가 알아서 처리하지만, raw SQL 접근 시 함정.</li>
+    </ul>
+
+    <h4><span class="id">3.M5</span> EXP 헬퍼 함수의 중복</h4>
+    <p>shared/exp.ts에 <code>calculateEarnedExp</code>(difficulty 기반) + <code>calculateEarnedExpFromBase</code>(baseExp 기반) 두 종류가 존재. 두 번째가 실제 서비스에서 사용되는데, 첫 번째도 테스트 때문에 유지 중. 코드 중복 + 미래 변경 시 둘 다 수정해야 하는 부담.</p>
+
+    <h4><span class="id">3.M6</span> <code>lockUserGrowth</code> 이중 호출</h4>
+    <p><code>habits.service.completeHabit</code>가 <code>growthService.lockUserGrowth(userId, tx)</code> 호출, 직후 <code>growthService.applyCompletionExp</code>가 내부에서 또 한 번 <code>lockUserGrowth</code> 호출. PostgreSQL의 <code>SELECT … FOR UPDATE</code>는 같은 트랜잭션 안에서 재진입 안전하므로 결과는 정상이지만, 한 호출은 dead lock. 둘 중 하나로 통합 필요.</p>
+
+    <h4><span class="id">3.M7</span> 마이그레이션 타임스탬프 미래값</h4>
+    <p><code>20260511000000_initial</code>이 2026-05-11 새벽으로 설정됨. Prisma migrate dev가 자동 생성한 값이라면 보통 현재 UTC 시각. 수기로 편집했거나 시스템 클럭이 미래로 설정된 채 생성됨. 동작에는 무관하나 운영 기록상 혼란.</p>
+
+    <h4><span class="id">3.M8</span> 모바일 mock과 실제 API의 통일성</h4>
+    <p><code>mockAdapter.ts</code>가 자체적으로 EXP/레벨 계산 로직을 가지고 있다면, 서버 변경 시 mock도 갱신해야 함. <code>@questory/shared</code> 패키지를 mock이 import하면 자동 동기화되지만, 현재 mobile은 별도 workspace로 보이며 shared 의존성 추가 여부 확인 필요. (mock 코드 인용 부분이 길어 본 리뷰는 의존성 그래프 미확인.)</p>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 4. RISK                                       -->
+<!-- ============================================ -->
+<div class="part" id="risk">
+  <div class="part-header">
+    <div class="label">SECTION 4</div>
+    <h2>위험한 기술적 결정</h2>
+    <p>출시는 가능하지만, 향후 사고 / 어뷰징 / 디버깅 비용을 만들 가능성이 있는 항목.</p>
+  </div>
+
+  <section>
+    <h3>4.1 보안 · 어뷰징 <span class="badge risk">5 items</span></h3>
+
+    <h4><span class="id">4.R1</span> timezone 변경 빈도 제한 부재 <span class="badge mismatch">B2 부분 해결</span></h4>
+    <p><code>resolveCompletionDate</code>의 [today, yesterday] grace window가 도입돼 명백한 미래 / 과거 백필은 차단. 하지만 timezone 자체는 사용자가 자유롭게 변경 가능. 시나리오:</p>
+    <ul>
+      <li>KST 02:00 (UTC 17:00 전날). KST today="2026-05-11", UTC today="2026-05-10".</li>
+      <li>사용자가 KST 02:00에 500 EXP 적립 (scheduled_date="2026-05-11").</li>
+      <li>timezone을 UTC로 변경 → server_today="2026-05-10". allowed dates = ["2026-05-09", "2026-05-10"].</li>
+      <li>scheduled_date="2026-05-10"로 추가 500 EXP. <strong>같은 UTC 24시간 동안 두 번 캡 채움.</strong></li>
+    </ul>
+    <p>리뷰 #02의 R-11(24시간 쿨다운)이 적용되지 않음. <code>timezone_changed</code> 이벤트만 로그되고 변경은 자유.</p>
+
+    <h4><span class="id">4.R2</span> ThrottlerGuard 키가 IP 기반 <span class="badge risk">중</span></h4>
+    <p><code>@nestjs/throttler</code> 기본 키는 client IP. 카리어 NAT, 학교 LAN, 사내망에서 사용자가 한도를 공유. signup/login은 10/min/IP — 회사 인증 시간대에 깨질 수 있음. 사용자 id 기반 키(인증 후) 또는 분리된 트래커 필요.</p>
+
+    <h4><span class="id">4.R3</span> mobile = 정적 웹 → 디바이스 시간대 자동 감지 불가 <span class="badge risk">중</span></h4>
+    <p>네이티브 앱은 OS 시간대를 자동 보고할 수 있음. 정적 웹은 <code>Intl.DateTimeFormat().resolvedOptions().timeZone</code>로 추정 가능하지만, 사용자가 명시적으로 동기화 동작을 해야 함. 현 mobile 코드가 이를 처리하는지 확인 필요. 시간대 정확성은 EXP 캡 / today 계산의 토대.</p>
+
+    <h4><span class="id">4.R4</span> bcryptjs 유지 <span class="badge risk">저</span></h4>
+    <p>이전 리뷰에서도 지적. 트래픽 증가 시 로그인 처리 시간 증가. 우선순위 낮음.</p>
+
+    <h4><span class="id">4.R5</span> 마이그레이션 운영 적용 미검증 <span class="badge risk">중</span></h4>
+    <p>초기 마이그레이션이 생성되었지만, <code>prisma migrate deploy</code>가 새 DB에서 정상 적용되는지(특히 <code>habit_schedules.start_date</code>의 CURRENT_TIMESTAMP 기본값과 같은 미세 이슈) CI에서 검증되는 흔적이 없음. PR 머지 전 격리된 DB에 <code>migrate deploy</code> 한 번 돌려보는 게이트가 필요.</p>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 5. NEXT TASKS                                 -->
+<!-- ============================================ -->
+<div class="part" id="tasks">
+  <div class="part-header">
+    <div class="label">SECTION 5</div>
+    <h2>다음 Codex 작업 지시문</h2>
+    <p>아래 프롬프트를 그대로 전달하면 누락 / 불일치 / 위험 항목을 순차 처리할 수 있습니다. 각 작업은 별도 PR 권장.</p>
+  </div>
+
+  <section>
+<pre><code>역할: Questory P0 MVP 마지막 마무리 작업.
+
+원칙:
+- P0 외 기능 추가 금지.
+- 코드 변경 = 테스트 변경. 각 PR에 대응 테스트 포함.
+- 이전 리뷰에서 처리 완료된 항목은 다시 손대지 말 것.
+- Korean UI copy, English identifiers 유지.
+
+작업 N-1. API e2e 통합 테스트 도입 (P0-M1)
+- apps/api/test/setup.ts: PostgreSQL Testcontainers(또는 docker-compose) 가정한 부팅 유틸.
+- apps/api/test/e2e/completion.e2e-spec.ts: 검수 보고서 #03의 T1~T8 시나리오.
+  - 신규 가입 → 습관 생성 → today → 완료 → growth/quest/feed 응답
+  - 중복 완료 409 + 메시지 검증
+  - 비공개 → 다른 사용자 GET /feed 미노출
+  - 캡 초과 → expGained 축소
+  - 다중 레벨업
+  - 타임존 경계 (KST 23:55/00:05)
+- apps/api/test/e2e/health.e2e-spec.ts: GET /health → 200, status/db/timestamp 필드.
+- apps/api/test/e2e/account.e2e-spec.ts: DELETE /me → 204, 이후 /me 401.
+- README의 "테스트 환경" 섹션에 실행 방법 명시.
+
+작업 N-2. /auth/refresh 정책 결정 + 구현 또는 제거 (P0-M2)
+- 옵션 A (권장): POST /auth/refresh 추가.
+  - Body: { refresh_token }
+  - 검증 후 새 access_token + 새 refresh_token(rotation) 반환.
+  - 사용된 refresh_token은 블랙리스트 또는 단순히 만료된 것으로 처리(MVP는 stateless OK).
+  - OpenAPI 갱신.
+  - e2e: 만료된 access로 401 → refresh로 새 access → /me 200.
+- 옵션 B: refresh_token 발급 자체를 제거. AuthResponse에서 refresh_token 제외.
+- 옵션 A 채택 권장.
+
+작업 N-3. 모바일 플랫폼 결정 명문화 (P0-M3)
+- 두 가지 선택을 questory_ai_dev_pack_v1/DECISIONS_AND_ASSUMPTIONS.md에 추가:
+  - 옵션 A: "MVP는 정적 TS 웹앱으로 시작, Expo/RN은 P1로 이연" 명시.
+    이 경우 IMPLEMENTATION_TARGET.md를 갱신.
+  - 옵션 B: Expo 프로젝트로 마이그레이션.
+- 결정이 어느 쪽이든 apps/mobile/README.md에 운영 의도 명시.
+- 본 작업은 코드보다 문서 변경 위주.
+
+작업 N-4. 피드 가시성 정책 통일 (3.M1)
+- 옵션 A: level_up/class_unlocked/quest_completed 피드 글도 profile.default_visibility를
+  그대로 사용. 친구/공개 시스템이 아직 없어도 데이터는 준비.
+- 옵션 B: 모든 자동 생성 피드는 항상 PRIVATE (가장 보수적).
+- 옵션 C(권장): 사용자가 명시적으로 "성장 자랑 공개"를 토글하기 전까지 PRIVATE,
+  토글 시 default_visibility 적용.
+- 결정 후 feed.service.getSafeDefaultFeedVisibility 로직 정리 +
+  habits.service.completeHabit 트랜잭션의 가시성 비대칭 해소.
+- e2e: PUBLIC 습관 완료 시 habit_completed=PUBLIC + level_up=정책에 따른 가시성.
+
+작업 N-5. 중복 완료 메시지 일관화 (3.M2, 3.M3)
+- assertNoExistingHabitLog의 ConflictException 메시지를 "이미 오늘 완료했습니다."로.
+- packages/shared/src/completion.ts: ensureCompletionIsNotDuplicate 데드 코드 제거
+  (또는 assertNoExistingHabitLog와 통합).
+- completion-policy.spec.ts에 메시지 문자열 단정 추가.
+
+작업 N-6. lockUserGrowth 이중 호출 정리 (3.M6)
+- habits.service.completeHabit에서 명시적 lockUserGrowth 호출 제거.
+- applyCompletionExp가 보장하는 잠금에 의존.
+- 또는 반대로 applyCompletionExp 내부 호출 제거 후 호출자가 책임. 정책 결정 후 통일.
+- 변경 후 동시성 e2e(작업 N-1)에서 검증.
+
+작업 N-7. 마이그레이션 소소한 정리 (3.M4)
+- habit_schedules.start_date DEFAULT CURRENT_TIMESTAMP → CURRENT_DATE.
+- weekdays 컬럼에 NOT NULL 명시.
+- Prisma migrate diff를 한 번 더 돌려 두 번째 마이그레이션 파일로 추가
+  (이미 운영 적용된 환경이 없다고 가정).
+
+작업 N-8. timezone 변경 빈도 제한 (4.R1)
+- PATCH /me/profile에서 timezone 필드 변경 시 마지막 변경으로부터 24시간 이내라면 429.
+- 이력은 event_logs(timezone_changed)에 이미 있으므로 그것을 기준으로 검사.
+- 단위 + e2e 테스트.
+
+작업 N-9. throttler 사용자 키 (4.R2)
+- 인증된 엔드포인트에 대해 ThrottlerGuard tracker를 user.id 우선, 미인증 시 IP fallback으로
+  변경. 회사망/카리어 NAT 공유 회피.
+- 단위 테스트로 토큰 다른 두 사용자가 한도를 공유하지 않음을 확인.
+
+작업 N-10. 모바일 timezone 자동 동기화 (4.R3)
+- mobile boot 시 Intl.DateTimeFormat().resolvedOptions().timeZone을 읽어
+  PATCH /me/profile에 전송. 사용자가 변경한 경우 덮어쓰지 않도록 첫 로그인 / 가입 직후
+  1회만.
+- mock adapter도 같은 신호 노출.
+
+산출물:
+- 작업 N-1 ~ N-10을 별도 PR로 분리. 머지 후 검수 보고서 #03을 다시 돌렸을 때
+  fail / unknown 항목이 모두 비어야 한다.</code></pre>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 6. PRIORITY                                   -->
+<!-- ============================================ -->
+<div class="part" id="priority">
+  <div class="part-header">
+    <div class="label">SECTION 6</div>
+    <h2>우선순위 P0 / P1</h2>
+  </div>
+
+  <section>
+    <table>
+      <thead><tr><th>우선</th><th>작업</th><th>이유</th></tr></thead>
+      <tbody>
+        <tr><td><strong>P0</strong></td><td>N-1 e2e 테스트</td><td>ACCEPTANCE Quality Gate "Transaction"/"Privacy" 검증 수단 부재</td></tr>
+        <tr><td><strong>P0</strong></td><td>N-2 refresh 정책</td><td>모바일 사용 가능성 자체에 영향. 15분마다 재로그인은 출시 불가 수준.</td></tr>
+        <tr><td><strong>P0</strong></td><td>N-3 모바일 플랫폼 결정</td><td>IMPLEMENTATION_TARGET과 실 구현이 어긋난 상태로 출시할지 결정.</td></tr>
+        <tr><td><strong>P0</strong></td><td>N-5 중복 완료 메시지</td><td>같은 시나리오의 메시지가 호출 경로별로 달라지는 일관성 결함</td></tr>
+        <tr><td><strong>P0</strong></td><td>N-8 timezone 변경 빈도 제한</td><td>일일 캡 어뷰징이 부분적으로 가능 (4.R1)</td></tr>
+        <tr><td>P1</td><td>N-4 피드 가시성 통일</td><td>UX 측면 product 결정 필요. 안전망은 유지되어 있어 출시는 가능.</td></tr>
+        <tr><td>P1</td><td>N-6 lockUserGrowth 중복 제거</td><td>기능 정확성에 영향 없음, 코드 위생.</td></tr>
+        <tr><td>P1</td><td>N-7 마이그레이션 소소한 정리</td><td>운영 적용 안 된 상태라면 P0, 이미 적용됐다면 P1.</td></tr>
+        <tr><td>P1</td><td>N-9 throttler 사용자 키</td><td>회사망 공유 외 일반 사용자 영향 미미.</td></tr>
+        <tr><td>P1</td><td>N-10 mobile TZ 자동 감지</td><td>UX 개선. 정확성 영향 있지만 P0 차단은 아님.</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 7. SUMMARY                                    -->
+<!-- ============================================ -->
+<div class="part" id="summary">
+  <div class="part-header">
+    <div class="label">SECTION 7</div>
+    <h2>한 줄 요약</h2>
+  </div>
+  <section>
+    <div class="callout ok">
+      이전 리뷰의 P0 차단 항목 대부분(시크릿·잠금·레이트 리미트·헬스체크·마이그레이션·피드 자동 생성·잠금 클래스 진행도·중복 메시지·계정 삭제·OpenAPI 갱신)이 처리되었습니다.
+    </div>
+    <div class="callout">
+      남아 있는 P0 차단은 (1) <strong>API e2e 테스트 부재</strong>로 인한 Quality Gate 검증 불가, (2) <strong><code>/auth/refresh</code> 미구현</strong>으로 인한 모바일 사용 불가, (3) <strong>모바일 플랫폼 결정(Expo vs 정적 웹)</strong> 미명문화, 그리고 (4) <strong>timezone 변경 빈도 무제한</strong>에 의한 일일 캡 부분 우회입니다.
+    </div>
+    <div class="callout warn">
+      추가로 (5) 같은 트랜잭션 안에서 <strong>피드 가시성이 비대칭</strong>이고, (6) <strong>중복 완료 메시지가 한·영으로 갈리는</strong> 일관성 결함이 남아 있습니다. 위 N-1 ~ N-5와 N-8 다섯 작업을 마치면 ACCEPTANCE_CRITERIA의 모든 Gherkin 시나리오와 Quality Gate를 자동 검증 + 통과시킬 수 있습니다.
+    </div>
+  </section>
+</div>
+
+<footer>
+  Questory P0 MVP Comprehensive Re-review #05 · Generated by Claude · Static document, no live data binding.
+</footer>
+
+</div>
+</body>
+</html>

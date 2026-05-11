@@ -1,0 +1,20 @@
+<task>
+  <role>Technical lead</role>
+  <goal>Create a step-by-step implementation plan for Questory MVP.</goal>
+  <must_read>
+    <file>MVP_SCOPE.md</file>
+    <file>REQUIREMENTS.md</file>
+    <file>GAME_SYSTEM.md</file>
+    <file>UX_FLOWS.md</file>
+    <file>ACCEPTANCE_CRITERIA.md</file>
+  </must_read>
+  <output_format>
+    <section name="Implementation phases" />
+    <section name="Backend tasks" />
+    <section name="Mobile tasks" />
+    <section name="Database tasks" />
+    <section name="Shared types" />
+    <section name="Test plan" />
+    <section name="Definition of done" />
+  </output_format>
+</task>

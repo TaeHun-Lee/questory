@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Questory ACCEPTANCE 검수 보고서 #03</title>
+<style>
+  :root {
+    --bg: #f7f6f1;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6a6a6a;
+    --line: #e3e1d8;
+    --accent: #8b1e1e;
+    --accent-soft: #f5e6e6;
+    --warn: #b8860b;
+    --warn-soft: #fbf2dd;
+    --ok: #2e6b3e;
+    --ok-soft: #e3efe6;
+    --info: #2a4d7a;
+    --info-soft: #e3ebf5;
+    --code-bg: #f1efe8;
+    --code-border: #d8d4c5;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+
+  header.cover {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+  }
+  header.cover .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  header.cover h1 {
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  header.cover p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 720px;
+  }
+  header.cover .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  header.cover .meta dt {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  header.cover .meta dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  .verdict-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 32px;
+  }
+  .verdict-bar .card {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+    background: var(--paper);
+  }
+  .verdict-bar .card .n {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .verdict-bar .card .label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .verdict-bar .pass .n  { color: var(--ok); }
+  .verdict-bar .fail .n  { color: var(--accent); }
+  .verdict-bar .unk  .n  { color: var(--warn); }
+
+  nav.toc {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 56px;
+  }
+  nav.toc h2 {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 2;
+    column-gap: 32px;
+  }
+  nav.toc li {
+    margin-bottom: 4px;
+    break-inside: avoid;
+  }
+  nav.toc a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav.toc a:hover { text-decoration: underline; }
+
+  .part {
+    margin-bottom: 64px;
+  }
+  .part-header {
+    border-top: 2px solid var(--ink);
+    padding-top: 24px;
+    margin-bottom: 32px;
+  }
+  .part-header .label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .part-header h2 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .part-header p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  section > h3 {
+    font-size: 19px;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  section > h3 .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+  .badge.pass     { background: var(--ok-soft);     color: var(--ok); }
+  .badge.fail     { background: var(--accent-soft); color: var(--accent); }
+  .badge.unk      { background: var(--warn-soft);   color: var(--warn); }
+  .badge.info     { background: var(--info-soft);   color: var(--info); }
+
+  h4 {
+    font-size: 15px;
+    margin: 24px 0 8px;
+  }
+  h4 .id {
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 12px 0 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #faf8f1;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  td code, p code, li code {
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: #1f1d18;
+    color: #f5f1e3;
+    padding: 18px 20px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  pre code { background: transparent; border: none; padding: 0; color: inherit; }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin: 12px 0 16px;
+    font-size: 14px;
+  }
+  .callout.warn  { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.ok    { border-color: var(--ok);   background: var(--ok-soft); }
+  .callout.info  { border-color: var(--info); background: var(--info-soft); }
+
+  .step {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin: 14px 0;
+    overflow: hidden;
+  }
+  .step .step-head {
+    background: #f7f4ea;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step .step-head .tag {
+    font-size: 11px;
+    font-family: "JetBrains Mono", monospace;
+    background: var(--paper);
+    border: 1px solid var(--code-border);
+    border-radius: 3px;
+    padding: 1px 7px;
+    color: var(--muted);
+  }
+  .step .step-body {
+    padding: 14px 18px;
+  }
+  .step .step-body p:last-child { margin-bottom: 0; }
+  .step .expect {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--ok-soft);
+    border-left: 3px solid var(--ok);
+    border-radius: 0 4px 4px 0;
+    font-size: 13.5px;
+  }
+  .step .expect strong { color: var(--ok); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 32px 18px 64px; }
+    header.cover h1 { font-size: 28px; }
+    nav.toc ol { columns: 1; }
+    section { padding: 20px 18px; }
+    .verdict-bar { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .wrap { max-width: none; padding: 0; }
+    section, nav.toc { box-shadow: none; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+    .part, section, .step { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div class="eyebrow">Questory MVP · QA Acceptance Review</div>
+  <h1>ACCEPTANCE 검수 보고서 #03</h1>
+  <p><code>ACCEPTANCE_CRITERIA.md</code>의 8개 Gherkin 시나리오와 5개 Quality Gate를 기준으로 현재 백엔드 구현을 검수합니다. 모바일은 placeholder만 존재하므로 UX 게이트는 사람이 직접 API 호출로 검증해야 합니다.</p>
+  <dl class="meta">
+    <div><dt>Role</dt><dd>QA lead · Product acceptance reviewer</dd></div>
+    <div><dt>Scope</dt><dd>P0 MVP — 8 Gherkin scenarios + 5 Quality gates</dd></div>
+    <div><dt>Target</dt><dd>apps/api, packages/shared, prisma/seed.ts</dd></div>
+    <div><dt>Verdict</dt><dd>현 상태로는 P0 수용 기준 미충족</dd></div>
+  </dl>
+  <div class="verdict-bar">
+    <div class="card pass"><div class="n">15</div><div class="label">Pass</div></div>
+    <div class="card fail"><div class="n">8</div><div class="label">Fail</div></div>
+    <div class="card unk"><div class="n">9</div><div class="label">Unknown · manual</div></div>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#pass">1. 통과한 수용 기준</a></li>
+    <li><a href="#fail">2. 실패한 수용 기준</a></li>
+    <li><a href="#unknown">3. 확인 불가능한 항목</a></li>
+    <li><a href="#manual">4. 매뉴얼 테스트 스크립트</a></li>
+    <li><a href="#manual-pre">4.0 전제 조건</a></li>
+    <li><a href="#manual-t1">4.T1 신규 가입</a></li>
+    <li><a href="#manual-t2">4.T2 책 읽기 습관 생성</a></li>
+    <li><a href="#manual-t3">4.T3 Today 등장</a></li>
+    <li><a href="#manual-t4">4.T4 오늘 습관 완료</a></li>
+    <li><a href="#manual-t5">4.T5 중복 완료 차단</a></li>
+    <li><a href="#manual-t6">4.T6 레벨업</a></li>
+    <li><a href="#manual-t7">4.T7 직업 해금</a></li>
+    <li><a href="#manual-t8">4.T8 비공개 피드 미노출</a></li>
+    <li><a href="#manual-t9">4.T9 응원 반응</a></li>
+    <li><a href="#manual-t10">4.T10 신고/차단</a></li>
+    <li><a href="#manual-checklist">4.X case별 체크리스트</a></li>
+    <li><a href="#tasks">5. 다음 Codex 작업 목록</a></li>
+    <li><a href="#summary">6. 한 줄 요약</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================ -->
+<!-- 1. PASS                                       -->
+<!-- ============================================ -->
+<div class="part" id="pass">
+  <div class="part-header">
+    <div class="label">SECTION 1</div>
+    <h2>통과한 수용 기준</h2>
+    <p>서버 코드 검토 + 시드 데이터 + 트랜잭션 흐름 기준의 정적 분석 통과 항목입니다. 모두 별도의 manual run으로 재확인 권장.</p>
+  </div>
+
+  <section>
+    <h3>1.1 Gherkin · Quality gate 매핑 <span class="badge pass">15 items</span></h3>
+    <table>
+      <thead><tr><th style="width:36%">Gherkin / Gate</th><th>통과 근거</th></tr></thead>
+      <tbody>
+        <tr><td>습관 생성 — 저장 + 활성 목록 노출</td><td><code>habits.service.createHabit</code> + <code>listHabits</code> 정상. 트랜잭션 외부에서 <code>event_logs(habit_created)</code> 기록.</td></tr>
+        <tr><td>습관 생성 — 기본 visibility = private</td><td>DTO에 visibility optional, 미지정 시 <code>private</code>. Prisma 스키마와 DB 컬럼 default도 <code>private</code>.</td></tr>
+        <tr><td>Today list — 오늘 노출, 완료 상태 포함</td><td><code>habits.service.listTodayHabits</code>가 <code>isDue</code> 필터 + <code>habit_logs</code> LEFT JOIN으로 completed / completed_at 반환.</td></tr>
+        <tr><td>습관 완료 — HabitLog 생성, 트랜잭션 처리</td><td><code>prisma.$transaction(async tx → …)</code> 단일 트랜잭션 안에서 모든 단계 처리.</td></tr>
+        <tr><td>습관 완료 — EXP / 스탯 증가</td><td><code>applyCompletionExp</code>가 totalExp + statExp 모두 increment. 응답에 <code>growth</code> 포함.</td></tr>
+        <tr><td>습관 완료 — habit_completed event 기록</td><td>트랜잭션 마지막에 <code>eventsService.log(userId, 'habit_completed', …)</code> 호출.</td></tr>
+        <tr><td>중복 완료 차단</td><td><code>assertNoExistingHabitLog</code> + DB 유니크 제약 <code>(user_id, habit_id, scheduled_date)</code>. ConflictException(409) 반환.</td></tr>
+        <tr><td>레벨업 + level_up 이벤트</td><td><code>applyCompletionExp</code> 안에서 previous / next level 비교 → 차이만큼 level_up event 발행. 다중 레벨업 케이스도 코드상 지원.</td></tr>
+        <tr><td>클래스 언락 — INT 레벨 5 → Scholar</td><td><code>getUnlockedClassKeys</code>의 첫 번째 조건이 <code>INT &gt;= 5</code>. <code>recalculateUnlocks</code>가 매 완료 후 호출되어 <code>user_class_unlocks</code> upsert.</td></tr>
+        <tr><td>클래스 선택 가능</td><td><code>POST /classes/{id}/select</code> — 미언락 시 403, 언락 시 트랜잭션으로 활성화.</td></tr>
+        <tr><td>퀘스트 진행 — daily / weekly 활성, target 도달</td><td><code>quests.service.applyHabitCompletion</code> + <code>ensureProgress</code>로 period_key 롤오버.</td></tr>
+        <tr><td>퀘스트 — 1회만 claim</td><td><code>claimReward</code>가 status 검증, 재호출 409.</td></tr>
+        <tr><td>피드 — 공개 피드에 비공개 미노출</td><td><code>feed.service.createHabitCompletionPost</code>가 <code>habit.visibility !== PRIVATE</code>일 때만 작성. <code>listFeed</code>의 public scope는 <code>visibility = PUBLIC</code>만 반환.</td></tr>
+        <tr><td>Quality Gate · API contract — P0 엔드포인트 매핑</td><td>OpenAPI 19개 엔드포인트 모두 NestJS controller 메서드 존재 (signup, login, me, me/profile, habits CRUD/today/complete, growth/summary, classes list/select, quests list/claim, feed list/reactions, reports, blocks).</td></tr>
+        <tr><td>Quality Gate · Transaction atomicity</td><td>완료 흐름이 Prisma <code>$transaction</code> 안에 모두 들어감 (이벤트 로그 포함).</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 2. FAIL                                       -->
+<!-- ============================================ -->
+<div class="part" id="fail">
+  <div class="part-header">
+    <div class="label">SECTION 2</div>
+    <h2>실패한 수용 기준</h2>
+    <p>코드 / 문서 / 시드 상에서 분명히 누락되었거나 잘못된 항목.</p>
+  </div>
+
+  <section>
+    <h3>2.1 명백한 결함 <span class="badge fail">8 items</span></h3>
+    <table>
+      <thead><tr><th style="width:7%">ID</th><th style="width:32%">항목</th><th>근거</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>F1</strong></td>
+          <td>Quality Gate · UX — First completion shows growth feedback</td>
+          <td>모바일 앱 미구현(<code>apps/mobile/README.md</code>만 존재). 서버는 응답에 <code>growth / exp_gained / unlocked_classes / quest_updates</code>를 모두 담아 보내지만, 사용자에게 보여지는 UI가 없다. ACCEPTANCE_CRITERIA의 마지막 게이트 미충족.</td>
+        </tr>
+        <tr>
+          <td><strong>F2</strong></td>
+          <td>Eligible feed item — class unlock / level up / quest completed</td>
+          <td><code>habit_completed</code>만 피드 글 생성. 클래스 해금 시 알림과 event_log만 있고 <code>feed_posts</code>는 만들어지지 않음. OpenAPI <code>FeedEventType</code> 4종 정의와 불일치. ACCEPTANCE의 "Eligible feed item" 흐름이 절반만 동작.</td>
+        </tr>
+        <tr>
+          <td><strong>F3</strong></td>
+          <td>Error state — Locked class: show exact missing stat levels</td>
+          <td><code>UX_FLOWS.md</code> 명시. 서버 <code>GET /classes</code> 응답에 <code>requirements</code> JSON은 있지만 "missing 차이"는 계산하지 않음. 사용자 카피("Scholar 해금까지 INT 레벨 1 남았습니다.")의 핵심 데이터가 응답에 없다.</td>
+        </tr>
+        <tr>
+          <td><strong>F4</strong></td>
+          <td>Error state — Duplicate completion copy</td>
+          <td>서버 응답이 영문 <code>"Habit occurrence is already completed."</code>. UX_FLOWS는 한국어 <code>"이미 오늘 완료했습니다."</code> 권장. 서버 메시지가 사용자에게 직접 노출되는 경로가 있을 수 있어 결함 처리.</td>
+        </tr>
+        <tr>
+          <td><strong>F5</strong></td>
+          <td>MVP_SCOPE — 계정 삭제 placeholder 엔드포인트</td>
+          <td>OpenAPI에도 컨트롤러에도 없음. 스키마의 <code>users.deletedAt</code> 컬럼만 존재. P0 명시 항목 미구현.</td>
+        </tr>
+        <tr>
+          <td><strong>F6</strong></td>
+          <td>Quality Gate · Unit tests — EXP / level / class unlock / duplicate 통과</td>
+          <td>"pass"는 하나, 커버리지가 게이트 의도("매트릭스 검증")에 비해 매우 빈약. 총 9개 케이스만 존재 (EXP 4 / 스케줄 2 / 중복 정책 2). 4난이도×2주기×5스트릭, 7클래스 임계, 다중 레벨업, 캡 경계가 모두 단일 케이스로 처리되거나 부재.</td>
+        </tr>
+        <tr>
+          <td><strong>F7</strong></td>
+          <td>REQ-HABIT-002 — 시간대별 today</td>
+          <td>코드는 <code>getCurrentDateStringForTimezone(profile.timezone)</code>로 today를 산정하지만, <code>resolveWeekdays</code>(habits.service.ts:291)가 <code>'Asia/Seoul'</code>로 하드코딩 — 비-KST 사용자에게 weekly 기본 weekday가 잘못 설정될 가능성.</td>
+        </tr>
+        <tr>
+          <td><strong>F8</strong></td>
+          <td>GAME_SYSTEM — 스트릭 보너스 (weekly)</td>
+          <td><code>countStreakBeforeCompletion</code>이 calendar day -1만 검사. 주간 습관 5주 연속해도 streak count = 0. GAME_SYSTEM의 streak 표가 daily / weekly 양쪽 적용을 전제하므로 스펙 불일치.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 3. UNKNOWN                                    -->
+<!-- ============================================ -->
+<div class="part" id="unknown">
+  <div class="part-header">
+    <div class="label">SECTION 3</div>
+    <h2>확인 불가능한 항목</h2>
+    <p>코드 정적 검토만으로는 결정할 수 없는 항목. 아래 "매뉴얼 테스트 스크립트"로 직접 확인해야 합니다.</p>
+  </div>
+
+  <section>
+    <h3>3.1 매뉴얼 / 라이브 환경에서만 검증 가능 <span class="badge unk">9 items</span></h3>
+    <table>
+      <thead><tr><th style="width:7%">ID</th><th style="width:38%">항목</th><th>확인 방법</th></tr></thead>
+      <tbody>
+        <tr><td><strong>U1</strong></td><td>실제 가입 → 골든 패스 1회 종주 가능 여부</td><td>API 9~12단계 시나리오 실행 (manual T1~T7)</td></tr>
+        <tr><td><strong>U2</strong></td><td>트랜잭션 원자성 (의도적 실패 주입 시 롤백)</td><td>DB 접속 + 강제 에러 발생. 단위 테스트 부재로 검증 불가</td></tr>
+        <tr><td><strong>U3</strong></td><td>다중 디바이스 동시 완료 시 user_growth 정합성</td><td>동시 curl 두 번 발사 + DB 직접 조회 (리뷰 #01에서 위험 표시)</td></tr>
+        <tr><td><strong>U4</strong></td><td>타임존 변경 후 today / 캡 동작</td><td><code>profile.timezone</code> PATCH 후 today / complete 호출</td></tr>
+        <tr><td><strong>U5</strong></td><td>다중 레벨업 시 event_logs 개수</td><td>DB 직접 조회 (script T6 참조)</td></tr>
+        <tr><td><strong>U6</strong></td><td>다중 동시 클래스 해금 시 알림 / 응답</td><td>T7 수행 후 응답의 <code>unlocked_classes</code> 배열 확인</td></tr>
+        <tr><td><strong>U7</strong></td><td>시드 클래스 / 퀘스트가 운영 DB에 적용되는지</td><td><code>pnpm db:seed</code> 실행 결과 + <code>class_definitions</code> 조회</td></tr>
+        <tr><td><strong>U8</strong></td><td>rate limit 적용 여부</td><td>동일 IP에서 빠른 반복 호출 — 현재 미구현으로 추정</td></tr>
+        <tr><td><strong>U9</strong></td><td><code>pnpm test</code> / <code>pnpm lint</code> / <code>pnpm build</code>가 모두 통과</td><td>로컬에서 실행</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 4. MANUAL TEST                                -->
+<!-- ============================================ -->
+<div class="part" id="manual">
+  <div class="part-header">
+    <div class="label">SECTION 4</div>
+    <h2>매뉴얼 테스트 스크립트</h2>
+    <p>모바일 미구현이므로 모두 <code>curl</code>로 진행합니다. 8개 case를 T1~T10으로 분해하고, 각 단계마다 기대 응답을 함께 표시합니다.</p>
+  </div>
+
+  <section id="manual-pre">
+    <h3>4.0 전제 조건</h3>
+    <p>아래 명령을 사전에 1회 수행합니다.</p>
+<pre><code># 1) 저장소 루트에서
+cd /home/einzlth/Projects/questory
+cp -n .env.example .env
+
+# 2) Postgres 가동 (도커 또는 로컬). 예: 도커
+docker run -d --name questory-pg \
+  -e POSTGRES_USER=questory -e POSTGRES_PASSWORD=questory \
+  -e POSTGRES_DB=questory -p 5432:5432 postgres:16
+
+# 3) Prisma 적용 + 시드
+pnpm install
+pnpm db:generate
+pnpm db:migrate    # migrations 폴더가 없다면 prisma migrate dev --name init이 새로 만들 것
+pnpm db:seed
+
+# 4) API 기동 (별도 터미널)
+pnpm dev:api
+# http://localhost:3000 listening</code></pre>
+    <p>변수를 셸 변수로 보관합니다.</p>
+<pre><code>API=http://localhost:3000
+EMAIL="qa+$(date +%s)@example.com"
+NICK="qa-tester"
+PASS="password-1234"</code></pre>
+  </section>
+
+  <section id="manual-t1">
+    <h3>4.T1 신규 가입 <span class="badge info">case 1</span></h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">POST /auth/signup</span> 가입 + 토큰 발급</div>
+      <div class="step-body">
+<pre><code>curl -s -X POST $API/auth/signup \
+  -H 'content-type: application/json' \
+  -d "{\"email\":\"$EMAIL\",\"password\":\"$PASS\",\"nickname\":\"$NICK\"}"
+
+# 토큰 저장
+TOKEN=$(curl -s -X POST $API/auth/login \
+  -H 'content-type: application/json' \
+  -d "{\"email\":\"$EMAIL\",\"password\":\"$PASS\"}" | jq -r .access_token)
+AUTH="-H authorization: Bearer $TOKEN"
+echo $TOKEN | head -c 30; echo</code></pre>
+        <div class="expect"><strong>기대</strong>: signup 201, login은 OpenAPI 기준 200(현재 구현은 201 가능 — 리뷰 #01 G5 참조). 응답에 <code>access_token, refresh_token, user.level = 1</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t2">
+    <h3>4.T2 책 읽기 습관 생성 <span class="badge info">case 2</span></h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">POST /habits</span> habit 생성</div>
+      <div class="step-body">
+<pre><code>curl -s -X POST $API/habits $AUTH \
+  -H 'content-type: application/json' \
+  -d '{
+    "title": "책 20분 읽기",
+    "category": "learning",
+    "stat_type": "INT",
+    "frequency": "daily",
+    "difficulty": "normal"
+  }' | tee /tmp/habit.json | jq
+
+HABIT_ID=$(jq -r .id /tmp/habit.json)
+echo "HABIT_ID=$HABIT_ID"</code></pre>
+        <div class="expect"><strong>기대</strong>: 201 + <code>visibility: "private"</code>(기본값 검증), <code>stat_type: "INT"</code>, <code>weekdays: [0,1,2,3,4,5,6]</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t3">
+    <h3>4.T3 Today에 등장 확인</h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">GET /habits/today</span> 오늘 노출 + 완료 상태</div>
+      <div class="step-body">
+<pre><code>curl -s $API/habits/today $AUTH | jq</code></pre>
+        <div class="expect"><strong>기대</strong>: 응답의 <code>items[]</code>에 위 습관 1개. <code>completed: false</code>, <code>scheduled_date</code>는 사용자 timezone 기준 today (기본 Asia/Seoul).</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t4">
+    <h3>4.T4 오늘 습관 완료 <span class="badge info">case 3 · 4 · 5</span></h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">POST /habits/{id}/complete</span> 완료 트랜잭션</div>
+      <div class="step-body">
+<pre><code>TODAY=$(date -u +%Y-%m-%d)  # KST 변환 필요 시: TZ=Asia/Seoul date +%Y-%m-%d
+curl -s -X POST $API/habits/$HABIT_ID/complete $AUTH \
+  -H 'content-type: application/json' \
+  -d "{\"scheduled_date\":\"$TODAY\"}" | tee /tmp/complete.json | jq</code></pre>
+        <div class="expect">
+          <strong>기대</strong>:
+          <ul>
+            <li><code>exp_gained: 25</code> (normal × daily × streak0)</li>
+            <li><code>stat_type: "INT"</code></li>
+            <li><code>growth.total_exp: 25</code> — <strong>case 5 (전체 EXP 증가) 통과</strong></li>
+            <li><code>growth.stats.INT.exp: 25</code> — <strong>case 4 (INT EXP 증가) 통과</strong></li>
+            <li><code>growth.level: 1</code> (아직 100 미달)</li>
+            <li><code>unlocked_classes: []</code></li>
+            <li><code>quest_updates</code>에 daily_first_steps가 1/1 completed로 포함</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t5">
+    <h3>4.T5 중복 완료 차단</h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">POST /habits/{id}/complete</span> 동일 요청 재실행</div>
+      <div class="step-body">
+<pre><code>curl -s -i -X POST $API/habits/$HABIT_ID/complete $AUTH \
+  -H 'content-type: application/json' \
+  -d "{\"scheduled_date\":\"$TODAY\"}"</code></pre>
+        <div class="expect"><strong>기대</strong>: HTTP 409 + body의 message가 <code>"Habit occurrence is already completed."</code> (현재 영문 — <strong>F4 FAIL</strong> 재확인).</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t6">
+    <h3>4.T6 레벨업 조건 도달 <span class="badge info">case 6</span></h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">POST /habits + complete</span> epic 습관으로 80 EXP 적립</div>
+      <div class="step-body">
+        <p>레벨 2까지 누적 100 EXP 필요. T4에서 25 적립 → 75 더 필요. epic 습관으로 80을 한 번에 적립해 레벨업 발생.</p>
+<pre><code># epic 습관 생성
+EPIC=$(curl -s -X POST $API/habits $AUTH \
+  -H 'content-type: application/json' \
+  -d '{
+    "title": "에픽 학습",
+    "category": "learning",
+    "stat_type": "INT",
+    "frequency": "daily",
+    "difficulty": "epic"
+  }' | jq -r .id)
+
+# 완료
+curl -s -X POST $API/habits/$EPIC/complete $AUTH \
+  -H 'content-type: application/json' \
+  -d "{\"scheduled_date\":\"$TODAY\"}" | jq</code></pre>
+        <div class="expect">
+          <strong>기대</strong>:
+          <ul>
+            <li><code>exp_gained: 80</code></li>
+            <li><code>growth.total_exp: 105</code></li>
+            <li><code>growth.level: 2</code> (이전 1 → 2)</li>
+            <li><code>growth.stats.INT.exp: 105</code>, <code>INT.level: 2</code> (<code>floor(sqrt(105/80))+1 = 2</code>)</li>
+          </ul>
+        </div>
+<pre><code># DB 확인 (선택)
+docker exec -i questory-pg psql -U questory -d questory \
+  -c "select event_name, properties from event_logs where event_name='level_up' order by occurred_at desc limit 5;"</code></pre>
+        <div class="expect"><strong>기대</strong>: <code>level_up</code> 1건이 추가됨.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t7">
+    <h3>4.T7 직업 해금 조건 <span class="badge info">case 7</span></h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">DB shortcut + complete</span> Scholar 해금 검증</div>
+      <div class="step-body">
+        <p>Scholar 해금에는 INT 레벨 5 ≥ 1,280 INT EXP 필요. 정상 경로로는 일일 캡(스탯 300, 일일 500) 때문에 <strong>5일 이상 걸림</strong>. QA 가속을 위해 DB 직접 주입.</p>
+<pre><code>docker exec -i questory-pg psql -U questory -d questory &lt;&lt;SQL
+UPDATE user_growth
+SET int_exp = 1280, total_exp = GREATEST(total_exp, 1280)
+WHERE user_id = (SELECT id FROM users WHERE email='$EMAIL');
+SQL</code></pre>
+        <p>이제 어떤 INT 습관이라도 완료하면 recalculate가 수행됨. 다른 stat 습관으로 1회 완료해 트리거.</p>
+<pre><code>STR_HABIT=$(curl -s -X POST $API/habits $AUTH \
+  -H 'content-type: application/json' \
+  -d '{
+    "title": "푸시업",
+    "category": "fitness",
+    "stat_type": "STR",
+    "frequency": "daily",
+    "difficulty": "easy"
+  }' | jq -r .id)
+
+curl -s -X POST $API/habits/$STR_HABIT/complete $AUTH \
+  -H 'content-type: application/json' \
+  -d "{\"scheduled_date\":\"$TODAY\"}" | jq</code></pre>
+        <div class="expect"><strong>기대</strong>: 응답의 <code>unlocked_classes</code>에 <code>scholar</code> 포함 (key, name, unlocked: true).</div>
+<pre><code>curl -s $API/classes $AUTH | jq '.items[] | select(.key=="scholar")'</code></pre>
+        <div class="expect"><strong>기대</strong>: <code>{ key: "scholar", unlocked: true, selected: false, ... }</code>. 다른 6개는 locked.</div>
+<pre><code># 선택
+SCHOLAR_ID=$(curl -s $API/classes $AUTH | jq -r '.items[]|select(.key=="scholar")|.id')
+curl -s -X POST $API/classes/$SCHOLAR_ID/select $AUTH | jq</code></pre>
+        <div class="expect"><strong>기대</strong>: <code>selected: true</code>. <code>GET /me</code>의 <code>active_class_key: "scholar"</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t8">
+    <h3>4.T8 비공개 습관이 공개 피드에 미노출 <span class="badge info">case 8</span></h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">GET /feed?scope=public</span> 다른 사용자가 조회</div>
+      <div class="step-body">
+        <p>T2에서 만든 습관은 visibility=private. T4에서 완료했지만 피드 글이 생성되지 않아야 함.</p>
+<pre><code>EMAIL2="viewer+$(date +%s)@example.com"
+curl -s -X POST $API/auth/signup -H 'content-type: application/json' \
+  -d "{\"email\":\"$EMAIL2\",\"password\":\"$PASS\",\"nickname\":\"viewer\"}" &gt; /dev/null
+TOKEN2=$(curl -s -X POST $API/auth/login -H 'content-type: application/json' \
+  -d "{\"email\":\"$EMAIL2\",\"password\":\"$PASS\"}" | jq -r .access_token)
+
+curl -s "$API/feed?scope=public" -H "authorization: Bearer $TOKEN2" | jq</code></pre>
+        <div class="expect"><strong>기대</strong>: <code>items: []</code>. 첫 사용자의 비공개 습관 완료가 노출되지 않음. 또한 첫 사용자의 level_up도 노출되지 않음 (현재 코드에 level_up 피드 글 자체가 없음 — <strong>F2 FAIL</strong> 재확인).</div>
+        <p><strong>대조 시나리오</strong> — 첫 사용자가 새 PUBLIC 습관을 만들어 완료 후 viewer가 다시 조회 → items 1건이 보여야 함.</p>
+<pre><code>PUB=$(curl -s -X POST $API/habits $AUTH \
+  -H 'content-type: application/json' \
+  -d '{
+    "title": "산책 30분",
+    "category": "fitness",
+    "stat_type": "VIT",
+    "frequency": "daily",
+    "difficulty": "easy",
+    "visibility": "public"
+  }' | jq -r .id)
+
+curl -s -X POST $API/habits/$PUB/complete $AUTH \
+  -H 'content-type: application/json' \
+  -d "{\"scheduled_date\":\"$TODAY\"}" &gt; /dev/null
+
+curl -s "$API/feed?scope=public" -H "authorization: Bearer $TOKEN2" | jq '.items | length, .items[0].event_type'</code></pre>
+        <div class="expect"><strong>기대</strong>: <code>1</code>, <code>"habit_completed"</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t9">
+    <h3>4.T9 응원 반응</h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">POST /feed/{id}/reactions</span></div>
+      <div class="step-body">
+<pre><code>POST_ID=$(curl -s "$API/feed?scope=public" -H "authorization: Bearer $TOKEN2" | jq -r '.items[0].id')
+curl -s -X POST $API/feed/$POST_ID/reactions -H "authorization: Bearer $TOKEN2" \
+  -H 'content-type: application/json' \
+  -d '{"reaction_type":"cheer"}' | jq</code></pre>
+        <div class="expect"><strong>기대</strong>: 201 + <code>{ id, post_id, reaction_type: "cheer", created_at }</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-t10">
+    <h3>4.T10 신고 + 차단</h3>
+    <div class="step">
+      <div class="step-head"><span class="tag">POST /reports · /blocks</span></div>
+      <div class="step-body">
+<pre><code>USER1_ID=$(curl -s $API/me $AUTH | jq -r .user.id)
+
+curl -s -X POST $API/reports -H "authorization: Bearer $TOKEN2" \
+  -H 'content-type: application/json' \
+  -d "{\"target_user_id\":\"$USER1_ID\",\"reason\":\"spam\",\"description\":\"qa test\"}" | jq
+
+curl -s -X POST $API/blocks -H "authorization: Bearer $TOKEN2" \
+  -H 'content-type: application/json' \
+  -d "{\"blocked_user_id\":\"$USER1_ID\"}" | jq
+
+# 차단 후 피드 재조회
+curl -s "$API/feed?scope=public" -H "authorization: Bearer $TOKEN2" | jq '.items | length'</code></pre>
+        <div class="expect"><strong>기대</strong>: 신고/차단 모두 201. 차단 후 viewer 피드 길이 0.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="manual-checklist">
+    <h3>4.X case별 통과 / 실패 체크리스트</h3>
+    <table>
+      <thead><tr><th>요구 케이스</th><th>시나리오</th><th>통과 조건</th></tr></thead>
+      <tbody>
+        <tr><td>신규 가입</td><td>T1</td><td>201 + 토큰 + level=1</td></tr>
+        <tr><td>책 읽기 습관 생성</td><td>T2</td><td>201 + visibility=private + base_exp 적용</td></tr>
+        <tr><td>오늘 습관 완료</td><td>T3, T4</td><td>today 등장 + 완료 응답 200/201</td></tr>
+        <tr><td>INT EXP 증가</td><td>T4</td><td>growth.stats.INT.exp = 25</td></tr>
+        <tr><td>전체 EXP 증가</td><td>T4</td><td>growth.total_exp = 25</td></tr>
+        <tr><td>레벨업</td><td>T6</td><td>growth.level: 1 → 2 + level_up event</td></tr>
+        <tr><td>직업 해금</td><td>T7</td><td>unlocked_classes에 scholar 포함</td></tr>
+        <tr><td>비공개 피드 미노출</td><td>T8</td><td>viewer feed items = 0</td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 5. NEXT CODEX TASKS                           -->
+<!-- ============================================ -->
+<div class="part" id="tasks">
+  <div class="part-header">
+    <div class="label">SECTION 5</div>
+    <h2>다음 Codex 작업 목록</h2>
+    <p>검수 결과 fail / unknown으로 분류된 항목을 처리하는 작업 묶음. 리뷰 #01의 11개 작업과 중복되는 부분은 매핑(Q-?↔R#01-?)으로 표시합니다.</p>
+  </div>
+
+  <section>
+<pre><code>역할: Questory P0 MVP 수용 기준 충족을 위한 마무리 작업.
+
+전제:
+- 본 PR들은 ACCEPTANCE_CRITERIA.md의 8 Gherkin + 5 Quality Gates 통과를 목표로 한다.
+- 코드 변경마다 대응되는 e2e 또는 단위 테스트를 함께 추가한다.
+- 리뷰 #01의 11개 작업과 중복되면 그 번호도 PR 설명에 명시.
+- Korean UI copy, English identifiers 규칙 유지.
+
+작업 Q-A. 클래스 해금 진행도 응답 보강 (F3 해결)
+- GET /classes 응답에 항목별 다음 필드 추가:
+  - missing: { [stat]: number } — 임계 대비 부족한 stat 레벨 수.
+  - progress_summary: 한국어 카피 (예: "Scholar 해금까지 INT 레벨 1 남았습니다.").
+- 7 클래스 각각의 missing 계산 단위 테스트.
+- OpenAPI ClassState 스키마 확장.
+
+작업 Q-B. 중복 완료 응답 한국어화 + 멱등 옵션 결정 (F4 해결)
+- 옵션 A (권장): 트랜잭션 시작 직후 기존 habit_log이 발견되면 200 OK +
+  { habit_log, already_completed: true, ... } 로 멱등 응답.
+- 옵션 B: 409 유지하되 메시지를 "이미 오늘 완료했습니다."로 변경.
+- 결정 후 OpenAPI에 반영. ACCEPTANCE_CRITERIA의 "duplicate/idempotent" 표현과 일치시킨다.
+- e2e: 동일 요청 두 번 시 응답 정합성.
+
+작업 Q-C. 계정 삭제 placeholder (F5 해결, 리뷰 #01 #5와 동일)
+- DELETE /me 또는 POST /me/deletion-request.
+- users.deletedAt 마킹 + event_logs(account_deletion_requested).
+- OpenAPI에 정의 추가.
+
+작업 Q-D. 레벨업/클래스 언락/퀘완 → 피드 자동 생성 (F2 해결, 리뷰 #01 #1과 동일)
+- 4가지 FeedEventType 모두 생성되도록 한다.
+- visibility는 사용자 profile.default_visibility 사용. 친구/파티 시스템 부재로 실질 노출은
+  본인에 한정되지만 데이터 형태는 준비.
+- 한국어, 회복 지향 카피.
+- e2e: 각 이벤트별 피드 글 생성 + 가시성.
+
+작업 Q-E. resolveWeekdays 타임존 보정 (F7 해결, 리뷰 #01 #11과 동일)
+- 'Asia/Seoul' 하드코딩 제거. 호출처에서 사용자 timezone 전달.
+- e2e: 비-KST 사용자가 weekly 습관 생성 시 weekdays 기본값이 그 사용자 today 요일이 됨.
+
+작업 Q-F. 주간 습관 스트릭 (F8 해결)
+- countStreakBeforeCompletion이 주간 습관에 대해 발생 단위로 이전 회차를 찾도록 한다.
+- daily: 1일 전, weekly: 7일 전 또는 weekdays 기반으로 직전 발생일.
+- 단위 테스트: 주간 5주 연속 → 5주차 streak count = 4.
+
+작업 Q-G. 게임 규칙 매트릭스 테스트 확장 (F6 해결, 리뷰 #01 #15~#21 묶음)
+- 4난이도 × 2주기 × 5스트릭 = 40 케이스.
+- 레벨 임계 9 케이스.
+- 7 클래스 임계 경계.
+- 다중 레벨업 / 캡 경계 / 동시성 / 시간대 경계.
+- 자세한 테스트 목록은 리뷰 #02의 G~N 그룹 참조.
+
+작업 Q-H. e2e 자동화 (F1의 일부 + Quality Gate 검증)
+- 본 검수 보고서의 T1~T10을 Jest e2e로 변환.
+- Postgres Testcontainers 또는 docker-compose 가정.
+- README에 실행 가이드 추가.
+
+작업 Q-I. 모바일 첫 화면 — Today/Character (F1 본체)
+- Expo 앱 스캐폴드 + 5 탭 + OpenAPI 클라이언트.
+- Today 화면: 완료 응답의 growth feedback을 UX_FLOWS의 카피 형식으로 표시.
+- Character 화면: level/total EXP 진행 바 + 7 스탯 카드 + 활성/언락/잠금 클래스.
+- 본 PR로 ACCEPTANCE_CRITERIA의 UX 게이트 충족.
+
+작업 Q-J. 운영 안전망 (Quality Gate "Transaction" + 부수 검증)
+- user_growth 행 잠금 (리뷰 #01 #6).
+- 레이트 리미트 (리뷰 #01 #10).
+- /health 엔드포인트 (리뷰 #01 #11).
+- 초기 Prisma 마이그레이션 (리뷰 #01 #13).
+- JWT secret fallback 제거 (리뷰 #01 #4).
+
+산출물:
+- Q-A ~ Q-J까지 각각 별도 PR. 모두 머지 후 본 검수 시나리오를 다시 돌렸을 때
+  fail/unknown 항목이 비어야 한다.</code></pre>
+  </section>
+</div>
+
+<!-- ============================================ -->
+<!-- 6. SUMMARY                                    -->
+<!-- ============================================ -->
+<div class="part" id="summary">
+  <div class="part-header">
+    <div class="label">SECTION 6</div>
+    <h2>한 줄 요약</h2>
+  </div>
+  <section>
+    <div class="callout">
+      서버 도메인 로직과 OpenAPI 매핑은 대체로 통과하나, ACCEPTANCE_CRITERIA의 <strong>UX 게이트</strong>(모바일 미구현)와 <strong>피드 자동 생성 3종</strong>(F2), <strong>잠금 클래스 진행도 응답</strong>(F3), <strong>계정 삭제 placeholder</strong>(F5), <strong>테스트 매트릭스 빈약</strong>(F6) 때문에 현 상태에서는 P0 MVP 수용 기준을 충족하지 못합니다. 위 manual_test_script로 T1~T10을 돌려 8개 case의 통과 여부를 직접 확인하고, Q-A ~ Q-J 작업을 마치면 모든 게이트가 닫힙니다.
+    </div>
+  </section>
+</div>
+
+<footer>
+  Questory ACCEPTANCE Review #03 · Generated by Claude · Static document, no live data binding.
+</footer>
+
+</div>
+</body>
+</html>

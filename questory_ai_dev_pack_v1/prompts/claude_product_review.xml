@@ -1,0 +1,24 @@
+<task>
+  <role>Product manager and UX reviewer</role>
+  <goal>Review whether the implementation supports the intended habit RPG loop.</goal>
+  <context_files>
+    <file>PRODUCT_SPEC.md</file>
+    <file>UX_FLOWS.md</file>
+    <file>GAME_SYSTEM.md</file>
+    <file>PRIVACY_SAFETY.md</file>
+  </context_files>
+  <review_questions>
+    <question>Does the first habit completion feel rewarding?</question>
+    <question>Can users understand why stats/classes changed?</question>
+    <question>Are missed habits handled without shame?</question>
+    <question>Are public/community features opt-in and safe?</question>
+  </review_questions>
+  <output_format>
+    <finding>
+      <area></area>
+      <severity></severity>
+      <evidence></evidence>
+      <recommendation></recommendation>
+    </finding>
+  </output_format>
+</task>

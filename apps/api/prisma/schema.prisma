@@ -1,0 +1,357 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatType {
+  INT
+  STR
+  VIT
+  WIS
+  CHA
+  CRE
+  DEX
+
+  @@map("stat_type")
+}
+
+enum HabitFrequency {
+  DAILY  @map("daily")
+  WEEKLY @map("weekly")
+
+  @@map("habit_frequency")
+}
+
+enum HabitDifficulty {
+  EASY   @map("easy")
+  NORMAL @map("normal")
+  HARD   @map("hard")
+  EPIC   @map("epic")
+
+  @@map("habit_difficulty")
+}
+
+enum VisibilityType {
+  PRIVATE    @map("private")
+  PARTY_ONLY @map("party_only")
+  FRIENDS    @map("friends")
+  PUBLIC     @map("public")
+
+  @@map("visibility_type")
+}
+
+enum QuestType {
+  DAILY_COMPLETION @map("daily_completion")
+  WEEKLY_STAT      @map("weekly_stat")
+  CLASS_TRIAL      @map("class_trial")
+  PARTY_BOSS       @map("party_boss")
+
+  @@map("quest_type")
+}
+
+enum QuestStatus {
+  ACTIVE    @map("active")
+  COMPLETED @map("completed")
+  CLAIMED   @map("claimed")
+  EXPIRED   @map("expired")
+
+  @@map("quest_status")
+}
+
+enum FeedEventType {
+  HABIT_COMPLETED @map("habit_completed")
+  LEVEL_UP        @map("level_up")
+  CLASS_UNLOCKED  @map("class_unlocked")
+  QUEST_COMPLETED @map("quest_completed")
+
+  @@map("feed_event_type")
+}
+
+enum ReportStatus {
+  OPEN      @map("open")
+  REVIEWING @map("reviewing")
+  RESOLVED  @map("resolved")
+  DISMISSED @map("dismissed")
+
+  @@map("report_status")
+}
+
+model User {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  profile       Profile?
+  growth        UserGrowth?
+  habits        Habit[]
+  habitLogs     HabitLog[]
+  classUnlocks  UserClassUnlock[]
+  questProgress QuestProgress[]
+  feedPosts     FeedPost[]
+  reactions     Reaction[]
+  reports       Report[] @relation("ReporterReports")
+  targetedReports Report[] @relation("TargetReports")
+  blocksMade    Block[]  @relation("Blocker")
+  blocksReceived Block[] @relation("Blocked")
+  notifications Notification[]
+  eventLogs      EventLog[]
+
+  @@map("users")
+}
+
+model Profile {
+  userId            String         @id @map("user_id") @db.Uuid
+  nickname          String
+  avatarSeed        String         @default("default") @map("avatar_seed")
+  timezone          String         @default("Asia/Seoul")
+  defaultVisibility VisibilityType @default(PRIVATE) @map("default_visibility")
+  activeClassId     String?        @map("active_class_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeClass ClassDefinition? @relation("ActiveClass", fields: [activeClassId], references: [id])
+
+  @@map("profiles")
+}
+
+model UserGrowth {
+  userId   String   @id @map("user_id") @db.Uuid
+  totalExp Int      @default(0) @map("total_exp")
+  level    Int      @default(1)
+  intExp   Int      @default(0) @map("int_exp")
+  strExp   Int      @default(0) @map("str_exp")
+  vitExp   Int      @default(0) @map("vit_exp")
+  wisExp   Int      @default(0) @map("wis_exp")
+  chaExp   Int      @default(0) @map("cha_exp")
+  creExp   Int      @default(0) @map("cre_exp")
+  dexExp   Int      @default(0) @map("dex_exp")
+  gold     Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_growth")
+}
+
+model Habit {
+  id         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  title      String
+  category   String
+  statType   StatType         @map("stat_type")
+  frequency  HabitFrequency   @default(DAILY)
+  difficulty HabitDifficulty  @default(NORMAL)
+  visibility VisibilityType    @default(PRIVATE)
+  baseExp    Int              @default(25) @map("base_exp")
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  archivedAt DateTime?        @map("archived_at") @db.Timestamptz(6)
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  schedule HabitSchedule?
+  logs     HabitLog[]
+
+  @@index([userId], map: "idx_habits_user_active")
+  @@index([statType], map: "idx_habits_stat_type")
+  @@map("habits")
+}
+
+model HabitSchedule {
+  habitId   String    @id @map("habit_id") @db.Uuid
+  weekdays  Int[]     @default([0, 1, 2, 3, 4, 5, 6])
+  startDate DateTime  @default(now()) @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@map("habit_schedules")
+}
+
+model HabitLog {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  habitId       String   @map("habit_id") @db.Uuid
+  scheduledDate DateTime @map("scheduled_date") @db.Date
+  completedAt   DateTime @default(now()) @map("completed_at") @db.Timestamptz(6)
+  expGained     Int      @map("exp_gained")
+  statType      StatType @map("stat_type")
+  clientNote    String?  @map("client_note")
+  metadata      Json     @default("{}")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, habitId, scheduledDate])
+  @@index([userId, scheduledDate], map: "idx_habit_logs_user_date")
+  @@index([habitId], map: "idx_habit_logs_habit")
+  @@map("habit_logs")
+}
+
+model ClassDefinition {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  classKey     String @unique @map("class_key")
+  name         String
+  description  String
+  requirements Json
+  passiveBonus Json   @default("{}") @map("passive_bonus")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  unlocks        UserClassUnlock[]
+  activeProfiles Profile[] @relation("ActiveClass")
+
+  @@map("class_definitions")
+}
+
+model UserClassUnlock {
+  userId     String    @map("user_id") @db.Uuid
+  classId    String    @map("class_id") @db.Uuid
+  unlockedAt DateTime  @default(now()) @map("unlocked_at") @db.Timestamptz(6)
+  selectedAt DateTime? @map("selected_at") @db.Timestamptz(6)
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classDefinition ClassDefinition @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@id([userId, classId])
+  @@map("user_class_unlocks")
+}
+
+model Quest {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  questKey     String      @unique @map("quest_key")
+  title        String
+  description  String
+  questType    QuestType   @map("quest_type")
+  requirements Json
+  reward       Json
+  startsAt     DateTime?   @map("starts_at") @db.Timestamptz(6)
+  endsAt       DateTime?   @map("ends_at") @db.Timestamptz(6)
+  isActive     Boolean     @default(true) @map("is_active")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  progress QuestProgress[]
+
+  @@map("quests")
+}
+
+model QuestProgress {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String      @map("user_id") @db.Uuid
+  questId     String      @map("quest_id") @db.Uuid
+  progress    Int         @default(0)
+  target      Int
+  status      QuestStatus @default(ACTIVE)
+  startedAt   DateTime    @default(now()) @map("started_at") @db.Timestamptz(6)
+  completedAt DateTime?   @map("completed_at") @db.Timestamptz(6)
+  claimedAt   DateTime?   @map("claimed_at") @db.Timestamptz(6)
+  metadata    Json        @default("{}")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest Quest @relation(fields: [questId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questId])
+  @@index([userId, status], map: "idx_quest_progress_user_status")
+  @@map("quest_progress")
+}
+
+model FeedPost {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String        @map("user_id") @db.Uuid
+  eventType  FeedEventType @map("event_type")
+  visibility VisibilityType @default(PRIVATE)
+  message    String
+  sourceType String?       @map("source_type")
+  sourceId   String?       @map("source_id") @db.Uuid
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt  DateTime?     @map("deleted_at") @db.Timestamptz(6)
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reactions Reaction[]
+  reports   Report[]
+
+  @@index([visibility, createdAt], map: "idx_feed_posts_visibility_created")
+  @@index([userId, createdAt], map: "idx_feed_posts_user_created")
+  @@map("feed_posts")
+}
+
+model Reaction {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  postId       String   @map("post_id") @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  reactionType String   @map("reaction_type")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  post FeedPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId, reactionType])
+  @@map("reactions")
+}
+
+model Report {
+  id           String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterId   String       @map("reporter_id") @db.Uuid
+  targetUserId String?      @map("target_user_id") @db.Uuid
+  targetPostId String?      @map("target_post_id") @db.Uuid
+  reason       String
+  description  String?
+  status       ReportStatus @default(OPEN)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  resolvedAt   DateTime?    @map("resolved_at") @db.Timestamptz(6)
+
+  reporter User      @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetUser User?   @relation("TargetReports", fields: [targetUserId], references: [id], onDelete: SetNull)
+  targetPost FeedPost? @relation(fields: [targetPostId], references: [id], onDelete: SetNull)
+
+  @@map("reports")
+}
+
+model Block {
+  blockerId     String   @map("blocker_id") @db.Uuid
+  blockedUserId String   @map("blocked_user_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  blocker     User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedUser User @relation("Blocked", fields: [blockedUserId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedUserId])
+  @@map("blocks")
+}
+
+model Notification {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String
+  title     String
+  body      String
+  data      Json      @default("{}")
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt], map: "idx_notifications_user_read")
+  @@map("notifications")
+}
+
+model EventLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  eventName  String   @map("event_name")
+  properties Json     @default("{}")
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([eventName, occurredAt], map: "idx_event_logs_name_time")
+  @@index([userId, occurredAt], map: "idx_event_logs_user_time")
+  @@map("event_logs")
+}

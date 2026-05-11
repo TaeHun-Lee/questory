@@ -1,0 +1,21 @@
+ID,Priority,Area,Task,Description,Acceptance,DependsOn
+B-001,P0,Setup,Bootstrap monorepo,Create API/mobile/shared structure if repo is empty,Repo has apps/api apps/mobile packages/shared,
+B-002,P0,Database,Create schema migration,Implement schema from database/schema.sql,Migration applies locally,B-001
+B-003,P0,Database,Seed class and quest data,Load class_definitions and quests,Seed can run repeatedly,B-002
+B-004,P0,Auth,Signup endpoint,Create user profile growth rows,POST /auth/signup returns AuthResponse,B-002
+B-005,P0,Auth,Login endpoint,Authenticate email/password,POST /auth/login returns token,B-004
+B-006,P0,Users,Current user endpoint,Return profile and growth,GET /me works with auth,B-005
+B-007,P0,Habits,Create habit,Create habit with defaults,POST /habits defaults visibility private,B-005
+B-008,P0,Habits,Today list,Return due habits by local date,GET /habits/today shows completion state,B-007
+B-009,P0,Growth,EXP module,Implement EXP and level functions,Unit tests pass,B-007
+B-010,P0,Habits,Completion transaction,Complete habit and update growth,No duplicate EXP for duplicate completion,B-008;B-009
+B-011,P0,Classes,Class unlocks,Unlock classes after stat threshold,Scholar unlocks at INT>=5,B-010
+B-012,P0,Quests,Quest progress,Update quest progress on completion,Daily quest completes at target,B-010
+B-013,P0,Feed,Feed generation,Create eligible positive feed posts,Private posts not public,B-010
+B-014,P0,Feed,Reactions,Create encouragement reaction,Duplicate policy enforced,B-013
+B-015,P0,Moderation,Reports/blocks,Submit report and block user,Blocked users hidden,B-013
+B-016,P0,Mobile,Today screen,Show habits and completion actions,User can complete habit,B-010
+B-017,P0,Mobile,Character screen,Show level stats classes,Growth updates visible,B-011
+B-018,P0,Mobile,Quest screen,Show active quests and claim reward,Completed reward claim works,B-012
+B-019,P0,Mobile,Community screen,Show visible feed and reactions,Private posts not shown,B-014
+B-020,P0,QA,MVP acceptance test,Validate full flow,All Gherkin scenarios pass,B-001..B-019

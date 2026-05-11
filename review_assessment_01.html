@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Questory MVP 리뷰 평가서 #01</title>
+<style>
+  :root {
+    --bg: #f7f6f1;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --muted: #6a6a6a;
+    --line: #e3e1d8;
+    --accent: #8b1e1e;
+    --accent-soft: #f5e6e6;
+    --warn: #b8860b;
+    --warn-soft: #fbf2dd;
+    --ok: #2e6b3e;
+    --ok-soft: #e3efe6;
+    --code-bg: #f1efe8;
+    --code-border: #d8d4c5;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+  header.cover {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+  }
+  header.cover .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  header.cover h1 {
+    font-size: 36px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  header.cover .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  header.cover .meta dt {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  header.cover .meta dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  nav.toc {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px 24px;
+    margin-bottom: 56px;
+  }
+  nav.toc h2 {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  nav.toc ol {
+    margin: 0;
+    padding-left: 20px;
+    columns: 2;
+    column-gap: 32px;
+  }
+  nav.toc li {
+    margin-bottom: 4px;
+    break-inside: avoid;
+  }
+  nav.toc a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav.toc a:hover { text-decoration: underline; }
+
+  .part {
+    margin-bottom: 64px;
+  }
+  .part-header {
+    border-top: 2px solid var(--ink);
+    padding-top: 24px;
+    margin-bottom: 32px;
+  }
+  .part-header .label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .part-header h2 {
+    font-size: 28px;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .part-header p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  section {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  section > h3 {
+    font-size: 19px;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  section > h3 .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 3px;
+    margin-left: 10px;
+    vertical-align: middle;
+  }
+  .badge.critical { background: var(--accent-soft); color: var(--accent); }
+  .badge.warn     { background: var(--warn-soft); color: var(--warn); }
+  .badge.ok       { background: var(--ok-soft); color: var(--ok); }
+
+  h4 {
+    font-size: 15px;
+    margin: 24px 0 8px;
+  }
+  h4 .id {
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 4px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 12px 0 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: #faf8f1;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  tr:last-child td { border-bottom: none; }
+  td code, p code, li code {
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    border-radius: 3px;
+    padding: 1px 5px;
+  }
+  pre {
+    background: #1f1d18;
+    color: #f5f1e3;
+    padding: 18px 20px;
+    border-radius: 4px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  pre code { background: transparent; border: none; padding: 0; color: inherit; }
+
+  .priority-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .priority-grid .card {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 16px 18px;
+    background: #fdfcf8;
+  }
+  .priority-grid .card h5 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+  .priority-grid .card.p0 h5 { color: var(--accent); }
+  .priority-grid .card.p1 h5 { color: var(--warn); }
+  .priority-grid .card.p2 h5 { color: var(--ok); }
+  .priority-grid .card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13.5px;
+  }
+  .priority-grid .card li { margin-bottom: 3px; }
+
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin: 12px 0 16px;
+    font-size: 14px;
+  }
+  .callout.warn   { border-color: var(--warn); background: var(--warn-soft); }
+  .callout.ok     { border-color: var(--ok);   background: var(--ok-soft); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 32px 18px 64px; }
+    header.cover h1 { font-size: 28px; }
+    nav.toc ol { columns: 1; }
+    .priority-grid { grid-template-columns: 1fr; }
+    section { padding: 20px 18px; }
+  }
+
+  @media print {
+    body { background: white; font-size: 11pt; }
+    .wrap { max-width: none; padding: 0; }
+    section, nav.toc { box-shadow: none; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+    .part { break-inside: avoid; }
+    section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div class="eyebrow">Questory MVP · Implementation Review</div>
+  <h1>리뷰 평가서 #01</h1>
+  <p>Codex가 만든 P0 백엔드 구현 결과에 대한 1차 · 2차 리뷰 통합본입니다.</p>
+  <dl class="meta">
+    <div><dt>Scope</dt><dd>P0 MVP — Backend</dd></div>
+    <div><dt>Target</dt><dd>apps/api, packages/shared, prisma/seed.ts</dd></div>
+    <div><dt>Excluded</dt><dd>실시간 멀티플레이, 결제, 외부 보상, 자유 채팅</dd></div>
+    <div><dt>Documents</dt><dd>리뷰 #01 · 리뷰 #02 통합</dd></div>
+  </dl>
+</header>
+
+<nav class="toc">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#part1">PART 1 · 현재 작업 결과 리뷰 (1차)</a></li>
+    <li><a href="#r1-done">1.1 구현 완료 항목</a></li>
+    <li><a href="#r1-gaps">1.2 누락된 P0 항목</a></li>
+    <li><a href="#r1-mismatch">1.3 설계와 구현이 불일치하는 항목</a></li>
+    <li><a href="#r1-risks">1.4 위험한 기술적 결정</a></li>
+    <li><a href="#r1-tasks">1.5 Codex에게 다시 시킬 작업 목록</a></li>
+    <li><a href="#r1-priority">1.6 우선순위 P0 / P1 / P2 분류</a></li>
+    <li><a href="#r1-summary">1.7 한 줄 요약</a></li>
+    <li><a href="#part2">PART 2 · 아키텍처 리뷰 (2차)</a></li>
+    <li><a href="#r2-critical">2.1 critical_issues</a></li>
+    <li><a href="#r2-gaps">2.2 p0_gaps</a></li>
+    <li><a href="#r2-mismatch">2.3 implementation_mismatch</a></li>
+    <li><a href="#r2-prompt">2.4 recommended_codex_prompt</a></li>
+    <li><a href="#r2-summary">2.5 한 줄 요약</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================== -->
+<!-- PART 1 — REVIEW #1                             -->
+<!-- ============================================== -->
+<div class="part" id="part1">
+  <div class="part-header">
+    <div class="label">PART 1</div>
+    <h2>현재 작업 결과 리뷰 (1차)</h2>
+    <p>지금까지 생성된 파일과 구현 내용을 P0 MVP 기준으로 평가합니다. 백엔드(<code>apps/api</code>)와 공유 모듈(<code>packages/shared</code>) 중심이며, <code>apps/mobile</code>은 README만 존재합니다.</p>
+  </div>
+
+  <section id="r1-done">
+    <h3>1.1 구현 완료 항목 <span class="badge ok">Done</span></h3>
+
+    <h4>인프라 / 부팅</h4>
+    <ul>
+      <li>pnpm 워크스페이스 (<code>apps/*</code>, <code>packages/*</code>), <code>tsconfig.base.json</code>, 공통 prettier/eslint.</li>
+      <li>NestJS 부팅 (<code>main.ts</code>, 글로벌 <code>ValidationPipe { whitelist, forbidNonWhitelisted, transform }</code>).</li>
+      <li>Prisma 6 + <code>schema.prisma</code>로 DATA_MODEL/SQL 스키마 전체 모델링 (users, profiles, user_growth, habits, habit_schedules, habit_logs, class_definitions, user_class_unlocks, quests, quest_progress, feed_posts, reactions, reports, blocks, notifications, event_logs).</li>
+      <li><code>prisma/seed.ts</code>: 7개 클래스 + 4개 퀘스트 시드 (daily 2, weekly 2).</li>
+      <li><code>.env.example</code>, README 로컬 실행 가이드.</li>
+    </ul>
+
+    <h4>도메인 모듈 (NestJS)</h4>
+    <table>
+      <thead><tr><th style="width:14%">영역</th><th>엔드포인트</th><th>비고</th></tr></thead>
+      <tbody>
+        <tr><td>Auth</td><td><code>POST /auth/signup</code>, <code>POST /auth/login</code></td><td>bcryptjs(rounds=12), JWT access+refresh 발급, <code>ConfigModule</code> 글로벌</td></tr>
+        <tr><td>Users</td><td><code>GET /me</code>, <code>PATCH /me/profile</code></td><td>growth/profile/activeClass 조인</td></tr>
+        <tr><td>Habits</td><td><code>GET/POST /habits</code>, <code>GET /habits/today</code>, <code>PATCH/DELETE /habits/{id}</code>, <code>POST /habits/{id}/complete</code></td><td><code>DateStringPipe</code>, weekdays 검증, 소유권/아카이브 가드</td></tr>
+        <tr><td>Growth</td><td><code>GET /growth/summary</code></td><td>level / stat level / next_level_exp</td></tr>
+        <tr><td>Classes</td><td><code>GET /classes</code>, <code>POST /classes/{id}/select</code></td><td>트랜잭션, locked 403</td></tr>
+        <tr><td>Quests</td><td><code>GET /quests</code>, <code>POST /quests/{id}/claim</code></td><td>일/주 <code>period_key</code> 롤오버</td></tr>
+        <tr><td>Feed</td><td><code>GET /feed?scope=</code>, <code>POST /feed/{id}/reactions</code></td><td>차단 필터 (blocker → blocked)</td></tr>
+        <tr><td>Moderation</td><td><code>POST /reports</code>, <code>POST /blocks</code></td><td>자기 차단 거부, idempotent block upsert</td></tr>
+        <tr><td>Events</td><td>(내부)</td><td>모든 도메인 이벤트 일관 <code>EventsService.log</code></td></tr>
+      </tbody>
+    </table>
+
+    <h4>게임 로직 (서버 단일 진실 출처)</h4>
+    <p><code>packages/shared/src/exp.ts</code>:</p>
+    <ul>
+      <li><code>calculateRawEarnedExp</code> (난이도 × 주기 × 스트릭)</li>
+      <li><code>calculateEarnedExp</code> (일일 캡 500 + 스탯 캡 300 적용)</li>
+      <li><code>calculateUserLevel</code>, <code>requiredTotalExpForLevel</code> (<code>100*(L-1)^2</code>)</li>
+      <li><code>calculateStatLevel</code> (<code>stat/80</code>)</li>
+      <li><code>getUnlockedClassKeys</code> (스펙의 7개 클래스 조건 그대로)</li>
+    </ul>
+
+    <h4>습관 완료 트랜잭션 (<code>habits.service.completeHabit</code>)</h4>
+    <p>ARCHITECTURE의 10단계가 한 트랜잭션으로 구현됨:</p>
+    <ol>
+      <li>소유권/아카이브 체크 → 2. <code>isDue</code> (start/end/weekday) → 3. 중복 로그 사전 체크 + DB 유니크 백업 → 4. <code>countStreakBeforeCompletion</code> (역방향) → 5. <code>getDailyExpSums</code> 캡 계산 → 6. EXP 계산 → 7. <code>habit_logs</code> INSERT → 8. <code>user_growth</code> 업데이트 + <code>level_up</code>/<code>stat_level_up</code> 이벤트 → 9. <code>recalculateUnlocks</code> + 알림 → 10. 퀘스트 진행 idempotent 업데이트(<code>habit_log_ids</code>) → 11. PRIVATE이 아니면 <code>feed_post</code> 생성 → 12. <code>habit_completed</code> event log.</li>
+    </ol>
+
+    <h4>테스트</h4>
+    <ul>
+      <li><code>packages/shared/src/exp.spec.ts</code> (4 케이스)</li>
+      <li><code>packages/shared/src/completion.spec.ts</code> (3 케이스)</li>
+      <li><code>apps/api/src/habits/completion-policy.spec.ts</code> (2 케이스)</li>
+      <li>Jest 설정 + workspace alias 해석 (<code>@questory/shared</code> → src)</li>
+    </ul>
+  </section>
+
+  <section id="r1-gaps">
+    <h3>1.2 누락된 P0 항목 <span class="badge critical">Gap</span></h3>
+    <table>
+      <thead><tr><th>항목</th><th>출처</th><th>현재</th></tr></thead>
+      <tbody>
+        <tr><td>모바일 앱</td><td>MVP_SCOPE / IMPLEMENTATION_TARGET</td><td>placeholder README만 존재</td></tr>
+        <tr><td>계정 삭제 요청 엔드포인트</td><td>MVP_SCOPE "Account deletion placeholder or request endpoint"</td><td>미구현</td></tr>
+        <tr><td>토큰 재발급 엔드포인트</td><td>refresh_token을 발급은 하지만 사용처 없음</td><td><code>POST /auth/refresh</code> 없음</td></tr>
+        <tr><td>레벨업/클래스 언락/퀘스트 완료 → 피드 자동 생성</td><td><code>FeedEventType</code> enum / OpenAPI <code>event_type</code></td><td><code>habit_completed</code>만 생성, 나머지 3종 누락</td></tr>
+        <tr><td>레이트 리미트 (auth, complete)</td><td>ARCHITECTURE.md "Rate-limit auth and habit completion endpoints"</td><td>미구현</td></tr>
+        <tr><td>헬스체크 엔드포인트</td><td>일반적 운영 요구</td><td>없음 (운영 진단 어려움)</td></tr>
+        <tr><td>e2e 통합 테스트</td><td>비기능 요구 "EXP and completion logic require automated tests"</td><td><code>apps/api/test/</code> 비어 있음</td></tr>
+        <tr><td>핵심 단위 테스트 매트릭스</td><td>ACCEPTANCE_CRITERIA의 게이트</td><td>최소 케이스만 존재 (난이도 × 주기 × 스트릭, 다중 레벨업, 가시성 매트릭스 등 부재)</td></tr>
+        <tr><td>DB 마이그레이션 파일</td><td>Prisma migrate 사용 전제</td><td><code>prisma/migrations/</code> 없음</td></tr>
+        <tr><td>CORS / 글로벌 예외 필터 / 요청 로깅</td><td>모바일 연동 시 필수</td><td>없음</td></tr>
+        <tr><td>시드 호환성 — 클래스 한국어 이름</td><td>알림은 한국어, 클래스 <code>name</code>은 영문</td><td>부분 구현</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="r1-mismatch">
+    <h3>1.3 설계와 구현이 불일치하는 항목</h3>
+
+    <h4><span class="id">1.3.1</span> <code>base_exp</code>의 데드 필드화</h4>
+    <p><code>habits.base_exp</code>를 생성 시 <code>BASE_EXP_BY_DIFFICULTY[difficulty]</code>로 저장하지만, 완료 시 다시 <code>BASE_EXP_BY_DIFFICULTY[habit.difficulty]</code>를 사용해 계산. 저장된 값은 결코 읽히지 않음. 스키마 필드를 제거하거나, 계산을 <code>habit.base_exp</code> 기반으로 바꾸는 것 중 선택 필요.</p>
+
+    <h4><span class="id">1.3.2</span> <code>resolveWeekdays</code>의 timezone 하드코딩</h4>
+    <p><code>habits.service.ts:291</code> — weekly 기본 weekdays를 정할 때 <code>getCurrentDateStringForTimezone('Asia/Seoul')</code>. 사용자 timezone과 다른 사용자도 한국 시간 기준 weekday로 기본 설정됨. 동일 모듈의 <code>createHabit</code>에서는 사용자 timezone을 정확히 조회 — 같은 파일 내 불일치.</p>
+
+    <h4><span class="id">1.3.3</span> OpenAPI HTTP 상태 코드와 NestJS 기본값 불일치</h4>
+    <ul>
+      <li><code>POST /auth/login</code> — OpenAPI 200, NestJS <code>@Post</code> 기본 201</li>
+      <li><code>POST /habits/{id}/complete</code> — OpenAPI 200, 구현 201</li>
+      <li><code>POST /classes/{id}/select</code> — OpenAPI 200, 구현 201</li>
+      <li><code>POST /quests/{id}/claim</code> — OpenAPI 200, 구현 201</li>
+    </ul>
+
+    <h4><span class="id">1.3.4</span> 피드 이벤트 종류 vs 자동 생성 범위</h4>
+    <p><code>FeedEventType</code> enum과 OpenAPI <code>event_type</code>은 4종(habit_completed, level_up, class_unlocked, quest_completed)을 정의. 실제로는 <code>habit_completed</code>만 생성. 레벨업/언락/퀘완 시 알림(notifications)과 event_log는 있으나 피드 게시는 없음. 피드의 본래 동기 부여 효과(타인의 성장 가시화)가 절반만 동작.</p>
+
+    <h4><span class="id">1.3.5</span> 가시성/차단 필터의 비대칭</h4>
+    <p><code>FeedService.listFeed</code>는 "내가 차단한 사람"의 게시물만 제외. "나를 차단한 사람"이 만든 PUBLIC 게시물은 그대로 노출됨. 차단의 통상 의미와 어긋남.</p>
+
+    <h4><span class="id">1.3.6</span> 활성 클래스의 이중 저장</h4>
+    <p><code>profile.activeClassId</code>와 <code>user_class_unlocks.selectedAt</code> 두 곳에 활성 상태 분산. 두 곳을 모두 갱신하지만, 한쪽만 직접 수정되면 일관성 깨짐. 단일 출처로 정리하거나 트리거/제약 보강 필요.</p>
+
+    <h4><span class="id">1.3.7</span> 클래스 <code>requirements</code> JSONB ↔ 코드 하드코딩</h4>
+    <p>언락 판정은 <code>getUnlockedClassKeys</code> 코드의 하드코딩 조건으로 수행. DB의 <code>class_definitions.requirements</code>는 단지 표시용. 시드와 코드 조건이 일치하지만, 향후 변경 시 표류 가능.</p>
+
+    <h4><span class="id">1.3.8</span> 비공개 기본값의 부분 검증</h4>
+    <p><code>feed_posts.visibility</code>가 <code>habit.visibility</code>를 그대로 따름. 그러나 DATA_MODEL.md 무결성 규칙 "feed_posts.visibility must never be broader than the originating habit's visibility unless user explicitly changes it"의 강제 제약(DB 체크/서비스 가드)이 없음.</p>
+
+    <h4><span class="id">1.3.9</span> 비공개가 아닌 모든 visibility에 대해 피드 글 작성</h4>
+    <p>FRIENDS/PARTY_ONLY 모드 게시물이 생성되지만, MVP에는 친구·파티 시스템이 없어 본인 외에 누구도 못 봄. 데이터 보호 측면에선 안전하나, 미사용 row가 누적됨.</p>
+
+    <h4><span class="id">1.3.10</span> <code>applyBonusExp</code>는 일일 캡 적용 안 함</h4>
+    <p>퀘스트 보상 EXP는 캡 무시 — 가치 판단 문제. 게임 시스템 문서에 명시되지 않음. 결정 필요.</p>
+
+    <h4><span class="id">1.3.11</span> Default <code>avatar_seed</code>의 차이</h4>
+    <p>스키마 default <code>"default"</code>, signup 코드에서는 <code>avatar-${randomUUID()}</code> 주입. 클라이언트가 "default" 분기에 의존한다면 깨짐.</p>
+
+    <h4><span class="id">1.3.12</span> <code>WEEKLY_STAT</code> 주 시작 — ISO 주 vs 한국식 주</h4>
+    <p><code>getIsoWeekKey</code>는 월요일 시작 ISO 주. 한국 사용자 직관(일요일 시작)과 다를 수 있음. 명시 필요.</p>
+  </section>
+
+  <section id="r1-risks">
+    <h3>1.4 위험한 기술적 결정 <span class="badge critical">Risk</span></h3>
+
+    <h4><span class="id">R1</span> <span class="badge critical">중</span> <code>applyCompletionExp</code>에서 <code>user_growth</code> 행 잠금 부재</h4>
+    <p>동시성 보장은 <code>habit_logs (user_id, habit_id, scheduled_date)</code> 유니크 제약에 의존. 다른 습관을 동시에 완료하면 같은 <code>user_growth</code> 행에 두 트랜잭션이 들어옴. Prisma의 <code>increment</code> 자체는 atomic이지만, "level 재계산을 위해 먼저 read → write" 패턴이 있어 race 가능. 두 트랜잭션이 같은 previous level을 읽고 각자 next level을 계산해 update하면, 한쪽의 <code>nextLevel</code> 값이 실제 누적 EXP와 어긋나 잘못 저장될 수 있음.</p>
+    <div class="callout warn">완화: <code>SELECT ... FOR UPDATE</code>(Prisma: <code>$queryRaw</code> 또는 advisory lock) 또는 read-after-write로 레벨 재계산.</div>
+
+    <h4><span class="id">R2</span> <span class="badge critical">중</span> 같은 사용자의 동일 <code>user_growth</code> 동시 업데이트로 stat 레벨 이벤트 중복/누락</h4>
+    <p>위와 같은 이유로 <code>previousStatLevel</code> 비교가 정확하지 않을 수 있음. 다중 레벨업 이벤트가 누락되거나 중복 발행될 가능성.</p>
+
+    <h4><span class="id">R3</span> <span class="badge warn">저</span> 스트릭 계산 N+1</h4>
+    <p><code>countStreakBeforeCompletion</code>이 하루씩 역방향으로 단일 <code>findUnique</code> 반복. 장기 사용자가 100일 스트릭이면 매 완료마다 최대 100회 쿼리. 단일 그룹 쿼리로 1회로 줄일 수 있음.</p>
+
+    <h4><span class="id">R4</span> <span class="badge warn">저</span> 글로벌 <code>ValidationPipe { forbidNonWhitelisted: true }</code>와 OpenAPI의 선택 필드</h4>
+    <p>OpenAPI에 등록되지 않은 메타데이터 필드가 들어오면 즉시 400. 모바일 클라가 부가 정보를 보낼 때 깨짐.</p>
+
+    <h4><span class="id">R5</span> <span class="badge warn">저</span> 비밀키 기본값 fallback</h4>
+    <p><code>JwtModule</code>이 <code>'dev-access-secret'</code> 기본값으로 동작 가능. 프로덕션에서 환경변수가 비면 그대로 약한 키로 부팅됨. 부팅 시 <code>JWT_ACCESS_SECRET</code>이 비어 있으면 throw하는 검증 필요.</p>
+
+    <h4><span class="id">R6</span> <span class="badge warn">저</span> <code>Profile.active_class_id</code>의 FK <code>onDelete</code> 미명시</h4>
+    <p>Prisma <code>@relation(... fields: [activeClassId], references: [id])</code>만 명시, <code>onDelete</code> 없음. 클래스 정의 삭제 시 안전망 부재.</p>
+
+    <h4><span class="id">R7</span> <span class="badge warn">저</span> <code>randomUUID()</code>로 avatar_seed</h4>
+    <p>실제 아바타 렌더링이 결정적이어야 한다면 OK. 의도 문서화 권장.</p>
+
+    <h4><span class="id">R8</span> <span class="badge warn">저</span> <code>bcryptjs</code> 선택</h4>
+    <p><code>bcrypt</code>(네이티브)보다 느림. 트래픽 증가 시 로그인 응답 시간 영향. Argon2id 권장 흐름과도 어긋남.</p>
+
+    <h4><span class="id">R9</span> <span class="badge warn">저</span> 마이그레이션 부재</h4>
+    <p><code>prisma/migrations/</code>가 없음. 운영 시 첫 배포에서 <code>migrate dev</code> 또는 <code>migrate deploy</code>가 무엇을 적용할지 결정 안 됨.</p>
+  </section>
+
+  <section id="r1-tasks">
+    <h3>1.5 Codex에게 다시 시킬 작업 목록</h3>
+
+    <h4>5.1 안전/일관성 보강 (먼저 처리)</h4>
+    <ol>
+      <li><strong>레벨업/언락/퀘완 피드 게시 추가</strong> — <code>level_up</code>, <code>class_unlocked</code>, <code>quest_completed</code> 발생 시 visibility 기본 <code>private</code>(또는 사용자 default) 피드 포스트 생성.</li>
+      <li><strong>양방향 차단 필터</strong> — <code>listFeed</code>에서 "blocker가 나" + "blocked가 나" 양쪽을 모두 제외.</li>
+      <li><strong>OpenAPI 상태 코드 일치</strong> — <code>@HttpCode(200)</code> 부착(또는 OpenAPI를 201로 갱신).</li>
+      <li><strong>JWT secret 부재 시 부팅 거부</strong> — 운영 환경에서 fallback 제거 + 부팅 시 검증.</li>
+      <li><strong>계정 삭제 placeholder 엔드포인트</strong> — <code>DELETE /me</code> 또는 <code>POST /me/deletion-request</code>.</li>
+    </ol>
+
+    <h4>5.2 정확성/동시성</h4>
+    <ol start="6">
+      <li><strong><code>applyCompletionExp</code> 동시성 보강</strong> — <code>user_growth</code> 행 잠금 또는 update→re-select 패턴으로 레벨 재계산.</li>
+      <li><strong><code>base_exp</code> 데드 필드 정리</strong> — 스키마에서 제거 또는 완료 계산에 <code>habit.base_exp</code> 사용.</li>
+      <li><strong><code>resolveWeekdays</code>의 사용자 timezone 사용</strong> — 하드코딩된 <code>Asia/Seoul</code> 제거.</li>
+      <li><strong>클래스 언락 단일 출처화</strong> — DB requirements를 진실로 삼거나 코드만 두기.</li>
+    </ol>
+
+    <h4>5.3 보안/운영</h4>
+    <ol start="10">
+      <li><strong>레이트 리미트</strong> — <code>@nestjs/throttler</code>로 <code>auth/*</code>, <code>habits/*/complete</code>에 한도 부여.</li>
+      <li><strong><code>/health</code> 헬스체크</strong> (DB ping 포함)</li>
+      <li><strong>글로벌 예외 필터 + 표준 에러 응답 + 요청 로그(req-id)</strong></li>
+      <li><strong>초기 Prisma 마이그레이션 생성/커밋</strong></li>
+      <li><strong>CORS 설정 placeholder</strong> (모바일 작업 직전 활성)</li>
+    </ol>
+
+    <h4>5.4 테스트 확장 (P0 게이트 충족)</h4>
+    <ol start="15">
+      <li>EXP 매트릭스: 4난이도 × 2주기 × 5스트릭 = 40 케이스.</li>
+      <li>레벨 임계 테스트: 다중 레벨업, 정확히 threshold에서의 동작.</li>
+      <li>클래스 7개 언락 조건 테스트.</li>
+      <li>습관 완료 통합 테스트(e2e): 신규 가입 → 생성 → today → 완료 → growth/quest/feed 응답 검증, 중복 완료 409, 비공개 → 피드 미생성, 캡 초과 차감.</li>
+      <li>시간대 경계 테스트.</li>
+      <li>퀘스트 idempotency 테스트.</li>
+      <li>피드/차단 가시성 매트릭스 e2e.</li>
+    </ol>
+
+    <h4>5.5 모바일 (Phase 10)</h4>
+    <ol start="22">
+      <li>Expo 앱 스캐폴드 + 5탭 + OpenAPI 클라이언트 생성.</li>
+      <li>Today/Character 화면 — 핵심 루프 가시화 우선.</li>
+    </ol>
+  </section>
+
+  <section id="r1-priority">
+    <h3>1.6 우선순위 P0 / P1 / P2 분류</h3>
+    <div class="priority-grid">
+      <div class="card p0">
+        <h5>P0 — 출시 전 반드시</h5>
+        <ul>
+          <li>#1 피드 자동 생성 4종</li>
+          <li>#2 양방향 차단</li>
+          <li>#3 OpenAPI 상태 코드 일치</li>
+          <li>#4 JWT secret 부재 거부</li>
+          <li>#5 계정 삭제 placeholder</li>
+          <li>#6 user_growth 동시성</li>
+          <li>#8 사용자 timezone 사용</li>
+          <li>#10 레이트 리미트</li>
+          <li>#11 헬스체크</li>
+          <li>#13 초기 마이그레이션</li>
+          <li>#15~#21 테스트 확장</li>
+          <li>#22~#23 모바일 MVP 스캐폴드 + Today/Character</li>
+        </ul>
+      </div>
+      <div class="card p1">
+        <h5>P1 — 출시 직후</h5>
+        <ul>
+          <li>#7 base_exp 정리</li>
+          <li>#9 클래스 언락 단일 출처</li>
+          <li>#12 예외 필터/요청 로그</li>
+          <li>#14 CORS</li>
+          <li>토큰 재발급 <code>POST /auth/refresh</code></li>
+          <li>푸시 알림(FCM/APNs)</li>
+          <li>친구/파티 가시성 활성화</li>
+        </ul>
+      </div>
+      <div class="card p2">
+        <h5>P2 — 장기</h5>
+        <ul>
+          <li>bcryptjs → argon2id 마이그레이션</li>
+          <li>스트릭 캐시 테이블 분리</li>
+          <li>ISO 주 vs 한국식 주 옵션</li>
+          <li>광역 랭킹/외부 보상/결제 (MVP 제외 유지)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="r1-summary">
+    <h3>1.7 한 줄 요약</h3>
+    <div class="callout ok">
+      P0 백엔드 골격과 핵심 루프(완료 → EXP → 레벨/언락/퀘스트)는 <strong>거의 완성</strong>되어 있고, 빈 곳은 (a) 모바일, (b) 피드 자동 생성 3종, (c) 운영 안전망(레이트 리미트·헬스체크·동시성 잠금·테스트 매트릭스), (d) 계정 삭제 placeholder 입니다. 위 P0 작업들을 처리하면 ACCEPTANCE_CRITERIA의 골든 패스와 품질 게이트를 통과할 수 있습니다.
+    </div>
+  </section>
+</div>
+
+<!-- ============================================== -->
+<!-- PART 2 — REVIEW #2                             -->
+<!-- ============================================== -->
+<div class="part" id="part2">
+  <div class="part-header">
+    <div class="label">PART 2</div>
+    <h2>아키텍처 리뷰 (2차)</h2>
+    <p>Senior product engineer 시각의 구조 리뷰. 출시 차단 항목(critical_issues), P0 누락, 설계 불일치, Codex 다음 지시문으로 정리합니다.</p>
+  </div>
+
+  <section id="r2-critical">
+    <h3>2.1 critical_issues — 출시 전 반드시 고쳐야 할 문제</h3>
+
+    <h4><span class="id">C1</span> 습관 완료 트랜잭션의 <code>user_growth</code> 행 잠금 부재 <span class="badge critical">정확성</span></h4>
+    <ul>
+      <li><code>growth.service.ts:98-116</code>의 <code>applyCompletionExp</code>는 <code>findUniqueOrThrow</code> 후 별도 <code>update</code>로 increment 적용. 두 트랜잭션이 같은 <code>previousLevel</code>을 읽고 각자 <code>nextLevel</code>을 계산해 update하면, <strong>잘못된 절대값이 level 컬럼에 덮어쓰임</strong>.</li>
+      <li>단일 사용자가 두 습관을 거의 동시에 완료하는 흔한 시나리오에서 발생. <code>habit_logs</code> 유니크 제약은 같은 (user, habit, date)만 보호하고, <code>user_growth</code> 동시 갱신은 보호하지 않음.</li>
+      <li><strong>영향</strong>: 레벨이 일시적으로 뒤로 가거나, <code>level_up</code>/<code>stat_level_up</code> 이벤트가 누락·중복 발행.</li>
+      <li><strong>처리</strong>: 트랜잭션 시작 시 <code>SELECT ... FOR UPDATE</code> (Prisma <code>$queryRaw</code>) 또는 atomic increment 후 read-after-write로 nextLevel 재계산.</li>
+    </ul>
+
+    <h4><span class="id">C2</span> 핵심 흐름 e2e/통합 테스트 부재 <span class="badge critical">검증 불가</span></h4>
+    <ul>
+      <li><code>apps/api/test/</code> 비어 있음. 테스트는 EXP 4 케이스, 스케줄 3 케이스, 중복 정책 2 케이스가 전부.</li>
+      <li><code>ACCEPTANCE_CRITERIA.md</code>의 Quality Gates ("Unit tests: EXP, level, class unlock, duplicate completion pass" / "Transaction: 원자성" / "Privacy: 비공개 미노출")는 <strong>현 상태로는 검증 불가</strong>.</li>
+      <li>최소: 회원가입 → 습관 생성 → 오늘 → 완료 → growth/quest/feed 골든 패스 1건 + 중복 완료 409 + 비공개 피드 미생성 + 캡 초과 차감 + 다중 레벨업.</li>
+    </ul>
+
+    <h4><span class="id">C3</span> JWT 비밀키 fallback이 운영에 위험 <span class="badge critical">보안</span></h4>
+    <ul>
+      <li><code>app.module.ts:22</code>와 <code>auth.service.ts:92-93</code>이 <code>'dev-access-secret'</code>/<code>'dev-refresh-secret'</code> 기본값을 사용. 환경변수가 비어 있으면 그대로 부팅됨.</li>
+      <li><strong>처리</strong>: <code>ConfigModule.validate</code> 또는 부팅 시 <code>JWT_ACCESS_SECRET</code>/<code>JWT_REFRESH_SECRET</code>이 비면 throw.</li>
+    </ul>
+
+    <h4><span class="id">C4</span> 레이트 리미트 미적용 <span class="badge critical">보안</span></h4>
+    <ul>
+      <li><code>ARCHITECTURE.md</code> "Rate-limit auth and habit completion endpoints" 명시. 현재 <code>@nestjs/throttler</code> 설정 없음.</li>
+      <li><strong>영향</strong>: 비밀번호 무차별 대입, EXP 부정 누적(캡으로 일부 완화되지만 노이즈성 호출 방어 부재).</li>
+    </ul>
+
+    <h4><span class="id">C5</span> 양방향 차단 필터 누락 <span class="badge critical">privacy/safety</span></h4>
+    <ul>
+      <li><code>feed.service.ts:36-60</code> <code>listFeed</code>는 "내가 차단한" 사람의 게시물만 제거. <strong>"나를 차단한 사용자"의 PUBLIC 게시물은 그대로 노출</strong>.</li>
+      <li><code>.claude/rules/safety_rules.md</code> "Include report and block primitives before expanding community" 정신에 반함.</li>
+    </ul>
+
+    <h4><span class="id">C6</span> 초기 Prisma 마이그레이션 파일 부재 <span class="badge critical">배포 불가</span></h4>
+    <ul>
+      <li><code>apps/api/prisma/migrations/</code> 디렉토리 없음. <code>db:migrate</code>가 dev 모드에서만 동작하고, 운영 배포(<code>migrate deploy</code>)가 적용할 마이그레이션이 없음.</li>
+      <li><strong>처리</strong>: 현 schema 기준 초기 마이그레이션을 생성하고 커밋.</li>
+    </ul>
+  </section>
+
+  <section id="r2-gaps">
+    <h3>2.2 p0_gaps — P0 누락 기능</h3>
+    <table>
+      <thead><tr><th style="width:5%">#</th><th>항목</th><th>출처</th><th>영향</th></tr></thead>
+      <tbody>
+        <tr><td>G1</td><td>레벨업/클래스 언락/퀘스트 완료 → 피드 자동 생성</td><td><code>FeedEventType</code> enum + OpenAPI <code>event_type</code> 4종</td><td>현재 <code>habit_completed</code>만 생성. 동기 부여 루프 절반 누락</td></tr>
+        <tr><td>G2</td><td>계정 삭제 placeholder 엔드포인트</td><td><code>MVP_SCOPE.md</code></td><td>미구현. <code>users.deletedAt</code> 컬럼만 존재</td></tr>
+        <tr><td>G3</td><td>모바일 앱 5탭 스캐폴드</td><td><code>MVP_SCOPE</code>, <code>IMPLEMENTATION_TARGET</code></td><td>README만 존재. 골든 패스 검증 불가</td></tr>
+        <tr><td>G4</td><td>헬스체크 엔드포인트(<code>/health</code>)</td><td>일반 운영 요구</td><td>배포 진단·로드밸런서 readiness 불가</td></tr>
+        <tr><td>G5</td><td>OpenAPI 정의 응답 코드 일치</td><td><code>openapi.yaml</code></td><td><code>login/complete/select/claim</code> 모두 OpenAPI 200, 구현 201</td></tr>
+        <tr><td>G6</td><td>핵심 게임 로직 매트릭스 테스트</td><td>Quality Gates</td><td>4난이도 × 2주기 × 5스트릭, 7클래스 언락 등 부재</td></tr>
+        <tr><td>G7</td><td>시간대 경계 테스트</td><td>REQ-HABIT-002</td><td>사용자 timezone에 따른 today/캡/주기 경계 케이스 없음</td></tr>
+        <tr><td>G8</td><td><code>event_logs</code> 핵심 이벤트 발생 검증</td><td>ARCHITECTURE "minimum events"</td><td>호출되지만 자동 검증 없음</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="r2-mismatch">
+    <h3>2.3 implementation_mismatch — 설계와 구현 불일치</h3>
+
+    <h4><span class="id">M1</span> <code>habits.base_exp</code> 데드 필드</h4>
+    <p>생성 시 저장하지만 완료 시 다시 difficulty 표를 조회. 저장된 <code>base_exp</code>는 결코 읽히지 않음. 컬럼 제거 또는 완료 계산을 <code>habit.base_exp</code> 기반으로 통일.</p>
+
+    <h4><span class="id">M2</span> <code>resolveWeekdays</code>의 timezone 하드코딩</h4>
+    <p><code>habits.service.ts:291</code>이 <code>'Asia/Seoul'</code>로 사용자와 무관하게 한국 시간 weekday를 사용. 같은 파일의 <code>createHabit</code>(line 69)은 사용자 timezone을 정확히 조회 — 일관성 결여.</p>
+
+    <h4><span class="id">M3</span> 클래스 언락 조건이 코드와 DB에 이중 저장</h4>
+    <p>시드된 <code>class_definitions.requirements</code> JSON은 사용되지 않음. 실제 판정은 <code>exp.ts:57-69</code>의 하드코딩 조건. <code>DATA_MODEL.md</code>는 <code>class_definitions</code>를 "Static class requirements"로 정의 — DB가 진실의 출처여야 자연스러움.</p>
+
+    <h4><span class="id">M4</span> <code>feed_posts.visibility ≤ habit.visibility</code> 무결성 미강제</h4>
+    <p><code>DATA_MODEL.md</code>의 무결성 규칙. 현재는 <code>habit.visibility</code>를 그대로 복사하므로 위반은 없지만, <strong>서비스 가드도 DB 체크도 없음</strong>. 향후 visibility를 사용자 입력으로 받는 변경이 추가되면 즉시 규칙 위반.</p>
+
+    <h4><span class="id">M5</span> 활성 클래스의 이중 진실 출처</h4>
+    <p><code>profile.activeClassId</code>와 <code>user_class_unlocks.selectedAt</code> 두 곳에 활성 상태 분산. <code>selectClass</code>(<code>classes.service.ts:23-52</code>)는 양쪽 모두 업데이트하지만, 한쪽만 직접 수정되면 일관성 깨짐.</p>
+
+    <h4><span class="id">M6</span> signup 시 avatar_seed의 스키마 default와 코드 동작 차이</h4>
+    <p>스키마 default <code>"default"</code>, 코드(<code>auth.service.ts:35</code>)는 <code>avatar-${randomUUID()}</code> 강제. <code>"default"</code> 값이 실제 존재하지 않음.</p>
+
+    <h4><span class="id">M7</span> 퀘스트 보상 EXP의 캡 미적용</h4>
+    <p><code>growth.service.ts:132-149</code> <code>applyBonusExp</code>는 <code>DAILY_EXP_CAP</code>을 무시. <code>GAME_SYSTEM.md</code>의 캡 규정이 보상에도 적용되는지 명시 없음.</p>
+
+    <h4><span class="id">M8</span> 비기능적: <code>bcryptjs</code> (네이티브 미사용)</h4>
+    <p>네이티브 <code>bcrypt</code> 또는 <code>argon2</code>보다 느림. ARCHITECTURE의 "modern password hashing function"에 부합은 함(약점은 성능).</p>
+
+    <h4><span class="id">M9</span> 리프레시 토큰 발급만 있고 사용처 없음</h4>
+    <p><code>auth.service.ts:79-83</code>이 refresh_token을 함께 반환하지만 <code>/auth/refresh</code> 엔드포인트 없음. OpenAPI에도 없음. 둘 중 한쪽으로 정리 필요.</p>
+
+    <h4><span class="id">M10</span> 가시성 vs 피드 자동 생성 범위</h4>
+    <p><code>habits.service.ts:241</code>은 <code>habit.visibility !== PRIVATE</code>이면 모든 visibility에서 피드 글 생성. 친구·파티 시스템이 없어 미사용 row가 누적.</p>
+
+    <h4><span class="id">M11</span> <code>getIsoWeekKey</code>(월요일 시작)와 한국 사용자 직관</h4>
+    <p>WEEKLY_STAT 퀘스트의 주 경계가 ISO 주(월요일 시작). 한국에서는 일요일 시작이 일반적.</p>
+
+    <h4><span class="id">M12</span> <code>forbidNonWhitelisted: true</code> 글로벌 적용의 부작용</h4>
+    <p>OpenAPI에 정의되지 않은 메타데이터 필드를 클라이언트가 보낼 때 400. 모바일 클라이언트와의 결합도가 매우 높아짐.</p>
+  </section>
+
+  <section id="r2-prompt">
+    <h3>2.4 recommended_codex_prompt — Codex에게 줄 다음 지시문</h3>
+    <p>아래 프롬프트를 그대로 Codex에게 전달하면 critical_issues와 P0 gaps를 묶어 처리할 수 있습니다.</p>
+<pre><code>역할: Questory P0 MVP 마무리 작업.
+
+원칙:
+- P0 외 기능 추가 금지. 본 작업 범위 밖이면 손대지 말 것.
+- 코드는 한 PR(또는 한 커밋 묶음) = 한 주제로 분리.
+- 모든 변경에는 단위 또는 e2e 테스트를 함께 추가/수정.
+- Korean UI copy, English identifiers 규칙 유지.
+- @questory/shared의 게임 로직 단일 진실 출처를 깨지 말 것.
+
+작업 1: 습관 완료 트랜잭션 동시성 보강 (critical)
+- apps/api/src/growth/growth.service.ts의 applyCompletionExp에서
+  user_growth 행을 트랜잭션 시작 직후에 잠근다.
+- Prisma 트랜잭션 클라이언트로 `SELECT ... FOR UPDATE`를 수행
+  (예: `tx.$queryRaw`Prisma.sql`SELECT id FROM user_growth WHERE user_id = ${userId} FOR UPDATE``).
+- 잠금 이후에 read → update → level 재계산 순으로 진행.
+- 동일 사용자가 두 다른 습관을 동시에 완료하는 시나리오 e2e 테스트 추가.
+- 테스트는 Promise.all로 두 completion 호출을 동시에 수행하고
+  최종 user_growth.level과 level_up event_logs 개수가 정확함을 검증.
+
+작업 2: JWT secret fallback 제거
+- app.module.ts와 auth.service.ts에서 'dev-access-secret', 'dev-refresh-secret'
+  fallback을 제거.
+- ConfigModule.validate 또는 main.ts 부팅 시
+  JWT_ACCESS_SECRET, JWT_REFRESH_SECRET이 비어 있으면 throw.
+- .env.example의 placeholder는 그대로 두되, 운영에서 의도적으로 깨지도록 함.
+
+작업 3: 양방향 차단 필터
+- feed.service.ts listFeed에서 다음 두 조건을 모두 제외:
+  - 내가 blocker이고 그들이 blocked
+  - 그들이 blocker이고 내가 blocked
+- createReaction에서도 동일 양방향 차단 가드 적용.
+- 가시성 매트릭스 e2e: 차단 → 차단자 PUBLIC 글 비노출, 차단당함 → 동일.
+
+작업 4: 레벨업/클래스 언락/퀘스트 완료 → 피드 자동 생성
+- FeedService에 createLevelUpPost, createClassUnlockedPost, createQuestCompletedPost 추가.
+- visibility는 사용자 profile.default_visibility를 사용.
+  단, MVP 정책상 안전을 위해 max(default_visibility, 'friends')로 상한.
+  (현재 친구·파티 시스템이 없으므로 실질적으로 본인만 보이지만, 데이터 형태는 준비.)
+- 메시지 카피는 한국어, 회복 지향("축하해요" 톤, 비교/순위 표현 금지).
+- habits.service.completeHabit의 트랜잭션 안에서:
+  - applyCompletionExp 결과의 levelUps가 비지 않으면 createLevelUpPost 호출
+  - recalculateUnlocks가 반환한 신규 언락 각각에 createClassUnlockedPost
+  - quests.applyHabitCompletion 결과 중 COMPLETED로 전이된 항목에 createQuestCompletedPost
+- 테스트: 각 이벤트별 피드 글 생성 및 가시성 검증, PRIVATE 습관의 level_up 시
+  피드 글이 사용자 본인 외에는 노출되지 않음을 확인.
+
+작업 5: OpenAPI 상태 코드 일치
+- POST /auth/login, /habits/{id}/complete, /classes/{id}/select, /quests/{id}/claim에
+  @HttpCode(200) 부착.
+- e2e 테스트로 상태 코드 검증.
+
+작업 6: 계정 삭제 placeholder
+- DELETE /me 엔드포인트 추가. 인증 필요.
+- 동작: users.deletedAt = now() 마킹 + event_logs(account_deletion_requested) 기록.
+- 트랜잭션 안에서 활성 토큰 무효화는 P1로 미루되 주석으로 명시.
+- 단위 + e2e 테스트.
+
+작업 7: 레이트 리미트
+- @nestjs/throttler를 도입.
+- 글로벌 ThrottlerGuard: 60초당 60회.
+- /auth/login, /auth/signup, /habits/{id}/complete에 더 강한 제한:
+  분당 10회 (각 IP+userId 키).
+- 테스트는 단위 테스트로 ThrottlerGuard가 적용됨을 확인 (실제 한도 트리거는 e2e에서 생략 가능).
+
+작업 8: /health 엔드포인트
+- @nestjs/terminus 또는 단순 컨트롤러로 GET /health 추가.
+- DB 핑 포함. 인증 불필요.
+- 응답: { status: 'ok', db: 'ok', timestamp }.
+
+작업 9: 초기 Prisma 마이그레이션 생성
+- 현재 schema 기준 prisma migrate dev --name initial 실행 결과를
+  apps/api/prisma/migrations/&lt;timestamp&gt;_initial/ 에 커밋.
+- README에 migrate deploy 사용 안내 추가.
+
+작업 10: 게임 로직 매트릭스 테스트 확장
+- packages/shared/src/exp.spec.ts에 다음 추가:
+  - 4난이도 × 2주기 × 5스트릭 구간 = 40 케이스 (테이블 드라이븐)
+  - calculateUserLevel: 0/99/100/399/400/899/900/8099/8100에서의 경계
+  - getUnlockedClassKeys: 7개 클래스 각각의 임계 경계 (n-1, n)
+- apps/api/src/habits/에 completion.e2e-spec.ts 추가:
+  - 회원가입 → 습관 생성 → today에 등장 → 완료 → growth/quest/feed 응답 검증
+  - 중복 완료 409
+  - 비공개 습관 완료 시 다른 사용자의 GET /feed에 미노출
+  - 일일 캡 초과 시 expGained 축소
+  - 다중 레벨업이 한 완료에서 발생할 때 levelUps 응답과 event_logs 개수 일치
+
+작업 11: 사용자 timezone을 resolveWeekdays에 반영
+- habits.service.ts의 resolveWeekdays가 인자로 timezone을 받도록 변경.
+- 호출처에서 사용자 timezone 전달. 'Asia/Seoul' 하드코딩 제거.
+
+명시적으로 하지 않을 것:
+- refresh 엔드포인트(M9)와 base_exp 필드 정리(M1)와 클래스 언락 단일 출처화(M3)는
+  결정이 필요하므로 본 PR 범위 밖. 제품 결정 후 별도 PR.
+- 친구/파티 기능, 푸시 알림, 외부 보상은 P1.
+- 광역 랭킹, AI 코칭, 결제는 P2.
+
+산출물 형식:
+- 작업 1~11을 가능한 한 별개 커밋으로 분리하고, 각 커밋 메시지에
+  대응되는 작업 번호와 검증 방법을 명시.
+- 변경 후 pnpm test, pnpm lint, pnpm build가 모두 통과해야 함.
+- e2e 테스트는 PostgreSQL 도커 컨테이너를 가정해도 좋음 — 그렇다면 README와
+  jest 설정에 사용법을 적어둘 것.</code></pre>
+  </section>
+
+  <section id="r2-summary">
+    <h3>2.5 한 줄 요약</h3>
+    <div class="callout">
+      핵심 도메인 코드와 OpenAPI 엔드포인트 매핑은 거의 완비. <strong>막는 것은</strong> (a) 동시성·테스트·시크릿 fallback·레이트 리미트의 <strong>운영 안전망</strong>, (b) 피드 자동 생성 3종·계정 삭제·헬스체크의 <strong>P0 누락 기능</strong>, (c) <code>base_exp</code>/클래스 언락 출처/refresh 토큰의 <strong>결정 후 정리 항목</strong>입니다. 위 Codex 프롬프트 11개 작업을 마치면 ACCEPTANCE_CRITERIA의 골든 패스와 Quality Gates를 통과할 수 있습니다.
+    </div>
+  </section>
+</div>
+
+<footer>
+  Questory MVP Review Assessment #01 · Generated by Claude · Static document, no live data binding.
+</footer>
+
+</div>
+</body>
+</html>

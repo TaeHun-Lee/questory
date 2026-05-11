@@ -1,0 +1,22 @@
+<task>
+  <role>Senior software architect</role>
+  <goal>Review the Questory MVP architecture before implementation.</goal>
+  <context_files>
+    <file>CLAUDE.md</file>
+    <file>ARCHITECTURE.md</file>
+    <file>DATA_MODEL.md</file>
+    <file>api/openapi.yaml</file>
+    <file>database/schema.sql</file>
+  </context_files>
+  <constraints>
+    <constraint>Do not expand the MVP beyond P0.</constraint>
+    <constraint>Prioritize transaction safety, privacy, and testability.</constraint>
+  </constraints>
+  <output_format>
+    <section name="Architecture summary" />
+    <section name="High-risk areas" />
+    <section name="Schema/API mismatches" />
+    <section name="Recommended implementation order" />
+    <section name="Test strategy" />
+  </output_format>
+</task>
